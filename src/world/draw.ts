@@ -67,7 +67,7 @@ export function flowers(c: Ctx, ox: number, oy: number, tx: number, ty: number) 
 }
 
 const isPathLike = (ch: string) => ch === '=' || ch === '#';
-const isSnow = (ch: string) => 'SPkO'.includes(ch);
+const isSandy = (ch: string) => 'BDCRL'.includes(ch);
 
 export function path(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
   rect(c, P.dirt, ox, oy, T, T);
@@ -88,14 +88,14 @@ export function path(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
     for (let i = 0; i < T; i++) {
       const [x, y] = at(i);
       px(c, P.dirtDark, x - dx, y - dy);
-      const snowy = isSnow(tileAt(tx + dx, ty + dy));
+      const sandy = isSandy(tileAt(tx + dx, ty + dy));
       const light = hash(tx * 3 + i, ty, dx + dy * 7) > 0.35;
-      px(c, snowy ? (light ? P.snow : P.snowShade) : light ? P.grass : P.grassDark, x, y);
+      px(c, sandy ? (light ? P.sand : P.sandDark) : light ? P.grass : P.grassDark, x, y);
     }
   }
 }
 
-const isWater = (ch: string) => ch === '~' || ch === '#';
+export const isWater = (ch: string) => '~#WyQ'.includes(ch);
 
 /** Static river body. Moving ripples are drawn per frame by the renderer. */
 export function water(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
@@ -108,8 +108,9 @@ export function water(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
     [0, 1, ox, oy + T - 2, T, 2],
   ];
   for (const [dx, dy, x, y, w, h] of sides) {
-    if (isWater(tileAt(tx + dx, ty + dy))) continue;
-    rect(c, P.bank, x, y, w, h);
+    const n = tileAt(tx + dx, ty + dy);
+    if (isWater(n)) continue;
+    rect(c, isSandy(n) ? P.sandDark : P.bank, x, y, w, h);
     // darker water just inside the bank
     rect(c, P.waterDark, x + (dx === -1 ? 2 : dx === 1 ? -1 : 0), y + (dy === -1 ? 2 : dy === 1 ? -1 : 0), w === 2 ? 1 : w, h === 2 ? 1 : h);
   }
@@ -185,79 +186,151 @@ export function tree(c: Ctx, ox: number, oy: number, tx: number, ty: number, swa
   grass(c, ox, oy, tx, ty);
   rect(c, P.shadow, ox + 3, oy + 14, 10, 2);
   sprite(c, TREE.slice(TREE_CANOPY_ROWS), TREE_PAL, ox, oy + TREE_CANOPY_ROWS);
-  sprite(c, TREE.slice(0, TREE_CANOPY_ROWS), TREE_PAL, ox + sway, oy);
+  sprite(c, TREE.slice(5, TREE_CANOPY_ROWS), TREE_PAL, ox, oy + 5);
+  sprite(c, TREE.slice(0, 5), TREE_PAL, ox + sway, oy);
 }
 
-export function snow(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
-  rect(c, P.snow, ox, oy, T, T);
-  for (let i = 0; i < 4; i++) {
-    const x = ox + 1 + Math.floor(hash(tx, ty, i + 100) * 12);
-    const y = oy + 1 + Math.floor(hash(tx, ty, i + 110) * 14);
-    if (i < 3) rect(c, P.snowShade, x, y, 3, 1);
-    else px(c, P.white, x, y);
+/* ---------- Beach, ocean, desert, props ---------- */
+
+export function beach(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  rect(c, P.sand, ox, oy, T, T);
+  for (let i = 0; i < 5; i++) {
+    const x = ox + 1 + Math.floor(hash(tx, ty, i + 200) * 14);
+    const y = oy + 1 + Math.floor(hash(tx, ty, i + 210) * 14);
+    px(c, i < 3 ? P.sandDark : P.white, x, y);
   }
-}
-
-/** Evergreen with snow on its boughs. */
-export function pine(c: Ctx, ox: number, oy: number, tx: number, ty: number, sway = 0) {
-  snow(c, ox, oy, tx, ty);
-  rect(c, P.snowShade, ox + 3, oy + 14, 10, 2);
-  rect(c, P.outline, ox + 6, oy + 11, 4, 4);
-  rect(c, P.trunk, ox + 7, oy + 11, 2, 4);
-  const tiers: [number, number, number][] = [[0, 5, 3], [3, 9, 5], [6, 13, 7]];
-  for (const [t, b, hw] of tiers) {
-    for (let y = t; y <= b; y++) {
-      const w = Math.round(((y - t) / (b - t)) * hw);
-      const shift = y < 7 ? sway : 0;
-      for (let x = -w; x <= w; x++) {
-        let col: string = x > 0 ? P.leafDark : P.leaf;
-        if (Math.abs(x) === w || y === b) col = P.outline;
-        else if (y - t < 2 || (x === -w + 1 && y < b - 1)) col = P.snow;
-        px(c, col, ox + 8 + x + shift, oy + y);
-      }
-    }
+  if (hash(tx, ty, 220) < 0.18) {
+    // a seashell
+    const x = ox + 4 + Math.floor(hash(tx, ty, 221) * 8);
+    const y = oy + 4 + Math.floor(hash(tx, ty, 222) * 8);
+    rect(c, P.pink, x, y, 3, 2);
+    px(c, P.white, x + 1, y);
   }
+  // wet sand along the waterline
+  if (tileAt(tx, ty + 1) === 'W') rect(c, P.sandDark, ox, oy + 12, T, 4);
 }
 
-function skiTracks(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
-  snow(c, ox, oy, tx, ty);
-  for (let i = 0; i < T; i++) {
-    const x = Math.round(5 + 3 * Math.sin((i / T) * Math.PI * 2 + tx));
-    px(c, P.snowShade, ox + x, oy + i);
-    px(c, P.snowShade, ox + x + 3, oy + i);
-  }
-}
-
-function snowman(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
-  snow(c, ox, oy, tx, ty);
-  rect(c, P.snowShade, ox + 3, oy + 14, 10, 2);
-  ellipse(c, P.outline, ox + 8, oy + 10, 5, 5);
-  ellipse(c, P.white, ox + 8, oy + 10, 4, 4);
-  ellipse(c, P.outline, ox + 8, oy + 4, 4, 3);
-  ellipse(c, P.white, ox + 8, oy + 4, 3, 2);
-  px(c, P.outline, ox + 7, oy + 4);
-  px(c, P.outline, ox + 9, oy + 4);
-  rect(c, P.roofGold, ox + 8, oy + 5, 2, 1); // carrot
-  rect(c, P.red, ox + 5, oy + 7, 6, 1); // scarf
-  rect(c, P.outline, ox + 5, oy, 6, 2); // hat
-  rect(c, P.woodDark, ox + 1, oy + 8, 3, 1); // twig arms
-  rect(c, P.woodDark, ox + 12, oy + 8, 3, 1);
-}
-
-/** Grass where the snowfield thins out. */
-function snowEdge(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
-  grass(c, ox, oy, tx, ty);
-  for (let x = 0; x < T; x++) {
-    const h = 3 + Math.floor(hash(tx * T + x, ty, 120) * 3) + (x % 5 === 0 ? 2 : 0);
-    rect(c, P.snow, ox + x, oy, 1, h);
-    px(c, P.snowShade, ox + x, oy + h);
-  }
+export function ocean(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  rect(c, ty > MAP_BOTTOM_DEEP ? P.waterDark : P.water, ox, oy, T, T);
   for (let i = 0; i < 2; i++) {
-    const x = ox + 2 + Math.floor(hash(tx, ty, i + 130) * 10);
-    const y = oy + 9 + Math.floor(hash(tx, ty, i + 140) * 4);
-    rect(c, P.snow, x, y, 3, 2);
+    const x = ox + 1 + Math.floor(hash(tx, ty, i + 230) * 11);
+    const y = oy + 2 + Math.floor(hash(tx, ty, i + 240) * 12);
+    rect(c, P.waterDark, x, y, 4, 1);
+  }
+  if (!isWater(tileAt(tx, ty - 1))) rect(c, P.foam, ox, oy, T, 2);
+}
+/** Ocean rows past this one are drawn deeper blue. */
+const MAP_BOTTOM_DEEP = 19;
+
+function pier(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  ocean(c, ox, oy, tx, ty);
+  rect(c, P.outline, ox + 1, oy, 14, T);
+  rect(c, P.wood, ox + 2, oy, 12, T);
+  for (let y = 0; y < T; y += 4) rect(c, P.woodDark, ox + 2, oy + y, 12, 1);
+  rect(c, P.woodDark, ox + 1, oy + 6, 2, 4);
+  rect(c, P.woodDark, ox + 13, oy + 6, 2, 4);
+}
+
+const PALM = [
+  '..gg.......gg...',
+  '.gGGg.....gGGg..',
+  'gG..Gg.gggG..Gg.',
+  '.....gGGGGgg....',
+  '...gGGgtGGgGg...',
+  '..gG..gtg..Gg...',
+  '.gG....t....Gg..',
+  '.......tt.......',
+  '........t.......',
+  '........tt......',
+  '.........t......',
+  '.........t......',
+  '.........tt.....',
+  '..........t.....',
+  '.........ttt....',
+  '................',
+];
+
+export function palm(c: Ctx, ox: number, oy: number, tx: number, ty: number, sway = 0) {
+  beach(c, ox, oy, tx, ty);
+  rect(c, P.shadow, ox + 6, oy + 14, 9, 2);
+  const pal = { g: P.leafDark, G: P.leaf, t: P.trunk };
+  sprite(c, PALM.slice(6), pal, ox, oy + 6);
+  sprite(c, PALM.slice(0, 6), pal, ox + sway, oy);
+  rect(c, P.trunkDark, ox + 7, oy + 4, 2, 2); // coconuts
+}
+
+const DESERT = '#e3b26e';
+const DESERT_DARK = '#c99252';
+
+export function desert(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  rect(c, DESERT, ox, oy, T, T);
+  // wind ripples in the dunes
+  for (let i = 0; i < 2; i++) {
+    const y = oy + 3 + i * 7 + Math.floor(hash(tx, ty, i + 250) * 3);
+    for (let x = 0; x < 10; x++) px(c, DESERT_DARK, ox + 2 + x + i * 2, y + Math.round(Math.sin(x / 2)));
   }
 }
+
+function cactus(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  desert(c, ox, oy, tx, ty);
+  rect(c, P.shadow, ox + 5, oy + 14, 8, 2);
+  const G = P.leaf;
+  rect(c, P.outline, ox + 6, oy + 1, 5, 14);
+  rect(c, G, ox + 7, oy + 2, 3, 13);
+  rect(c, P.leafLight, ox + 7, oy + 2, 1, 12);
+  rect(c, P.outline, ox + 2, oy + 5, 4, 7);
+  rect(c, G, ox + 3, oy + 6, 2, 5);
+  rect(c, G, ox + 4, oy + 9, 3, 2);
+  rect(c, P.outline, ox + 11, oy + 3, 4, 7);
+  rect(c, G, ox + 12, oy + 4, 2, 5);
+  rect(c, G, ox + 10, oy + 7, 3, 2);
+  px(c, P.pink, ox + 8, oy + 1); // flower
+}
+
+function desertRock(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  desert(c, ox, oy, tx, ty);
+  ellipse(c, P.outline, ox + 8, oy + 10, 6, 4);
+  ellipse(c, P.brick, ox + 8, oy + 10, 5, 3);
+  rect(c, P.brickDark, ox + 8, oy + 10, 5, 2);
+  px(c, P.roofGold, ox + 5, oy + 8);
+}
+
+function bush(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  grass(c, ox, oy, tx, ty);
+  rect(c, P.shadow, ox + 3, oy + 13, 10, 2);
+  ellipse(c, P.outline, ox + 8, oy + 9, 6, 5);
+  ellipse(c, P.leaf, ox + 8, oy + 9, 5, 4);
+  ellipse(c, P.leafLight, ox + 6, oy + 7, 2, 1);
+  for (const [bx, by] of [[5, 10], [10, 8], [9, 11]]) px(c, P.red, ox + bx, oy + by);
+}
+
+function rock(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  grass(c, ox, oy, tx, ty);
+  rect(c, P.shadow, ox + 3, oy + 13, 11, 2);
+  ellipse(c, P.outline, ox + 8, oy + 9, 6, 5);
+  ellipse(c, P.rockShade, ox + 8, oy + 9, 5, 4);
+  ellipse(c, P.rock, ox + 7, oy + 8, 3, 2);
+  px(c, P.leafLight, ox + 4, oy + 12); // moss
+}
+
+function lamp(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  grass(c, ox, oy, tx, ty);
+  rect(c, P.shadow, ox + 6, oy + 14, 5, 2);
+  rect(c, P.outline, ox + 7, oy + 4, 2, 11);
+  rect(c, P.outline, ox + 5, oy, 6, 6);
+  rect(c, P.yellow, ox + 6, oy + 1, 4, 4);
+  rect(c, P.outline, ox + 6, oy + 14, 4, 2);
+}
+
+function lily(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  water(c, ox, oy, tx, ty);
+  ellipse(c, P.leafDark, ox + 7, oy + 8, 4, 3);
+  ellipse(c, P.leaf, ox + 7, oy + 7, 3, 2);
+  rect(c, P.water, ox + 7, oy + 5, 1, 3); // notch
+  px(c, P.pink, ox + 10, oy + 6);
+  px(c, P.white, ox + 11, oy + 6);
+}
+
 
 export function drawTile(c: Ctx, tx: number, ty: number) {
   const ox = tx * T;
@@ -268,11 +341,17 @@ export function drawTile(c: Ctx, tx: number, ty: number) {
     case ',': return flowers(c, ox, oy, tx, ty);
     case '=': return path(c, ox, oy, tx, ty);
     case '~': return ty < 0 ? waterfall(c, ox, oy, tx, ty) : water(c, ox, oy, tx, ty);
-    case 'S': return snow(c, ox, oy, tx, ty);
-    case 'P': return pine(c, ox, oy, tx, ty);
-    case 'k': return skiTracks(c, ox, oy, tx, ty);
-    case 'O': return snowman(c, ox, oy, tx, ty);
-    case 's': return snowEdge(c, ox, oy, tx, ty);
+    case 'B': return beach(c, ox, oy, tx, ty);
+    case 'L': return palm(c, ox, oy, tx, ty);
+    case 'W': return ocean(c, ox, oy, tx, ty);
+    case 'Q': return pier(c, ox, oy, tx, ty);
+    case 'D': return desert(c, ox, oy, tx, ty);
+    case 'C': return cactus(c, ox, oy, tx, ty);
+    case 'R': return desertRock(c, ox, oy, tx, ty);
+    case 'u': return bush(c, ox, oy, tx, ty);
+    case 'r': return rock(c, ox, oy, tx, ty);
+    case 'l': return lamp(c, ox, oy, tx, ty);
+    case 'y': return lily(c, ox, oy, tx, ty);
     case '#': return bridge(c, ox, oy, tx, ty);
     default: return grass(c, ox, oy, tx, ty);
   }
@@ -366,7 +445,6 @@ function townhall(c: Ctx, x: number, y: number) {
   rect(c, P.outline, mx, y + 7, 1, 4);
   rect(c, P.outline, mx, y + 10, 3, 1);
   rect(c, P.outline, x + W - 8, y - 10, 1, 12);
-  rect(c, P.red, x + W - 7, y - 10, 6, 4);
 }
 
 function house(c: Ctx, x: number, y: number) {
@@ -390,8 +468,6 @@ function golf(c: Ctx, x: number, y: number) {
   ellipse(c, P.outline, fx, fy, 2, 1);
   rect(c, P.outline, fx, fy - 16, 1, 16);
   rect(c, P.white, fx, fy - 16, 1, 15);
-  rect(c, P.red, fx + 1, fy - 16, 7, 5);
-  rect(c, P.roofRedDark, fx + 1, fy - 12, 7, 1);
   // golf ball
   px(c, P.white, fx - 6, fy + 3);
 }
@@ -440,7 +516,6 @@ function visitor(c: Ctx, x: number, y: number) {
   rect(c, P.trunk, ex - 1, ey + 10, 2, 2);
   // flagpole
   rect(c, P.outline, x + 4, y - 12, 1, 14);
-  rect(c, P.leaf, x + 5, y - 12, 6, 4);
 }
 
 const HELI = [
@@ -474,39 +549,9 @@ function helipad(c: Ctx, x: number, y: number) {
   rect(c, P.white, x + 22, y + 30, 20, 4);
   // windsock
   rect(c, P.outline, x + W - 6, y - 10, 1, 14);
-  rect(c, P.red, x + W - 5, y - 10, 3, 3);
-  rect(c, P.white, x + W - 2, y - 10, 2, 2);
   // parked helicopter (shadow, then body)
   rect(c, P.shadow, x + 10, y + 46, 30, 3);
   sprite(c, HELI, HELI_PAL, x + 4, y + 34);
-}
-
-function chalet(c: Ctx, x: number, y: number) {
-  // chimney with a puff of smoke
-  rect(c, P.outline, x + 44, y - 6, 8, 12);
-  rect(c, P.brick, x + 45, y - 5, 6, 10);
-  rect(c, P.snow, x + 44, y - 7, 8, 2);
-  ellipse(c, P.snowShade, x + 50, y - 12, 3, 2);
-  ellipse(c, P.white, x + 54, y - 16, 2, 2);
-  const { W, roofH } = shell(c, x, y, 4, 3, {
-    roof: P.snow, roofDark: P.snowShade, wall: P.wood, wallDark: P.woodDark, doorCol: 1,
-  });
-  // log lines
-  for (let ly = y + roofH + 3; ly < y + 45; ly += 4) {
-    for (let lx = x + 2; lx < x + W - 2; lx++) {
-      const gap = (lx - x) % T >= 3 && (lx - x) % T <= 12;
-      if (!gap) px(c, P.woodDark, lx, ly);
-    }
-  }
-  // warm lit windows
-  for (const col of [0, 2, 3]) rect(c, P.yellow, x + col * T + 4, y + roofH + Math.floor((48 - roofH) / 2) - 4, 8, 3);
-  // icicles under the eave
-  for (let ix = x + 3; ix < x + W - 3; ix += 5) rect(c, P.glass, ix, y + roofH, 1, 2 + (ix % 3));
-  // skis leaning by the door
-  rect(c, P.outline, x + 29, y + 30, 6, 17);
-  rect(c, P.red, x + 30, y + 31, 2, 15);
-  rect(c, P.roofSlate, x + 33, y + 31, 1, 15);
-  rect(c, P.yellow, x + 32, y + 31, 1, 15);
 }
 
 const NEON = '#7fe8f0';
@@ -519,7 +564,7 @@ function hightech(c: Ctx, x: number, y: number) {
   rect(c, P.shadow, x + 4, y + H - 1, W - 4, 3);
   // antenna + dish
   rect(c, P.outline, x + 46, y - 12, 2, 16);
-  rect(c, P.red, x + 45, y - 14, 4, 3);
+  rect(c, P.roofRedDark, x + 45, y - 14, 4, 3);
   ellipse(c, P.outline, x + 16, y + 1, 6, 3);
   ellipse(c, P.white, x + 16, y + 1, 5, 2);
   // tower body
@@ -610,7 +655,6 @@ const DRAW: Record<BuildingKind, (c: Ctx, x: number, y: number) => void> = {
   golf,
   visitor,
   helipad,
-  chalet,
   hightech,
   lab,
   signpost: (c, x, y) => sign(c, x / T, y / T),
@@ -739,4 +783,77 @@ export function poof(c: Ctx, x: number, y: number, t: number) {
     rect(c, P.outline, px0 - 1, py0 - 1, size + 2, size + 2);
     rect(c, P.white, px0, py0, size, size);
   }
+}
+
+/* ---------- Animated building details (drawn every frame) ---------- */
+
+/** A small flag rippling in the wind; (x, y) is the top of the pole. */
+function flag(c: Ctx, x: number, y: number, w: number, h: number, col: string, t: number) {
+  for (let i = 0; i < w; i++) {
+    const dy = Math.round(Math.sin(t * 6 - i * 0.9) * 0.8 + (i / w) * 0.8);
+    rect(c, col, x + 1 + i, y + dy, 1, h);
+    if (i === w - 1 || i % 3 === 2) rect(c, 'rgba(0,0,0,0.15)', x + 1 + i, y + dy, 1, h);
+  }
+}
+
+export function animateBuilding(c: Ctx, kind: BuildingKind, tx: number, ty: number, t: number) {
+  const x = tx * T;
+  const y = ty * T;
+  switch (kind) {
+    case 'townhall':
+      flag(c, x + 5 * T - 8, y - 10, 6, 4, P.red, t);
+      break;
+    case 'visitor':
+      flag(c, x + 4, y - 12, 6, 4, P.leaf, t + 1);
+      break;
+    case 'golf':
+      flag(c, x + 2 * T + 8, y + T - 4, 7, 5, P.red, t + 2);
+      break;
+    case 'helipad': {
+      // windsock swings with the breeze
+      const sx = x + 4 * T - 6;
+      const lift = Math.round(Math.sin(t * 1.3) + 1);
+      rect(c, P.red, sx + 1, y - 10 + lift, 3, 3);
+      rect(c, P.white, sx + 4, y - 9 + lift * 1.5, 2, 2);
+      rect(c, P.red, sx + 6, y - 8 + lift * 2, 2, 2);
+      break;
+    }
+    case 'hightech':
+      if (Math.sin(t * 3) > 0.3) {
+        rect(c, P.red, x + 45, y - 14, 4, 3);
+        c.globalAlpha = 0.35;
+        ellipse(c, P.red, x + 47, y - 13, 4, 4);
+        c.globalAlpha = 1;
+      }
+      break;
+    case 'lab': {
+      // the DNA helix slowly turns
+      rect(c, STEEL_DARK, x + 42, y - 1, 14, 18);
+      for (let i = 0; i < 17; i++) {
+        const o = Math.round(Math.sin((i / 17) * Math.PI * 2.5 + t * 2) * 4);
+        const front = Math.cos((i / 17) * Math.PI * 2.5 + t * 2) > 0;
+        if (i % 3 === 0) rect(c, P.glassDark, x + 49 - Math.abs(o), y + i, Math.abs(o) * 2, 1);
+        px(c, front ? NEON : HELIX_PINK, x + 49 + o, y + i);
+        px(c, front ? HELIX_PINK : NEON, x + 49 - o, y + i);
+      }
+      break;
+    }
+    case 'house':
+      // chimney smoke
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 0.5 + i / 3) % 1;
+        c.globalAlpha = 0.7 * (1 - p);
+        const r = 1 + Math.round(p * 3);
+        ellipse(c, P.white, x + 37 + Math.round(Math.sin(p * 6 + i) * 2 + p * 6), y - 7 - Math.round(p * 18), r, r);
+      }
+      c.globalAlpha = 1;
+      break;
+  }
+}
+
+/** Soft pulsing glow around a lamp post's lantern. */
+export function lampGlow(c: Ctx, tx: number, ty: number, t: number) {
+  c.globalAlpha = 0.16 + Math.sin(t * 2 + tx) * 0.05;
+  ellipse(c, P.yellow, tx * T + 8, ty * T + 3, 7, 6);
+  c.globalAlpha = 1;
 }

@@ -22,7 +22,7 @@ export class Grid {
   constructor(landmarks: Landmark[]) {
     for (let y = 0; y < MAP_H; y++) {
       for (let x = 0; x < MAP_W; x++) {
-        if ('MT~PO'.includes(tileAt(x, y))) this.solid[idx(x, y)] = 1;
+        if ('MT~yWLCRurl'.includes(tileAt(x, y))) this.solid[idx(x, y)] = 1;
       }
     }
     for (const lm of landmarks) {

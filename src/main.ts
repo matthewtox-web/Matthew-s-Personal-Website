@@ -5,6 +5,7 @@ import type { Content, Landmark } from './types';
 import { BUILDINGS, MAP_W, MAP_H, TILE } from './world/map';
 import { renderWorld, sizeCanvas, MAP_PX_W, MAP_PX_H, type View } from './world/renderer';
 import { Avatar, Grid } from './world/avatar';
+import { Life } from './world/life';
 import type { Facing } from './world/draw';
 import { createPageDialog, renderListView } from './pages';
 
@@ -40,7 +41,7 @@ app.innerHTML = `
     <p class="hint pixel" id="hint">${
       touch
         ? 'Tap a building to go in · Drag to look around'
-        : 'Click a building to go in · Arrows/WASD to walk · Scroll to look around'
+        : 'Click a building to go in · Arrows/WASD to walk'
     }</p>
   </main>
   <section class="list-view" id="list" hidden aria-label="All content"></section>
@@ -61,6 +62,9 @@ const list = $<HTMLElement>('#list');
 
 const grid = new Grid(landmarks);
 const avatar = new Avatar(grid);
+const life = new Life(landmarks, grid, () => avatar.tile);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let clock = 0;
 let spriteCtx: CanvasRenderingContext2D | null = null;
 let view: View | null = null;
 let tilePx = TILE; // size of one tile on screen, in CSS px
@@ -117,14 +121,14 @@ function fit() {
   const top = banner.offsetTop + banner.offsetHeight + 4;
   screen = { w: W, h: H, top };
   const availH = H - top;
-  // Fill the width, but show at least 60% of the valley's height, and keep
-  // phones zoomed in enough to read.
-  const s = Math.max(Math.min(W / MAP_PX_W, availH / (MAP_PX_H * 0.6)), Math.min(1.6, availH / MAP_PX_H), 0.3);
+  // Show the whole valley; phones zoom in enough to read and pan sideways.
+  const s = Math.max(Math.min(W / MAP_PX_W, availH / MAP_PX_H), Math.min(1.8, availH / MAP_PX_H), 0.3);
   tilePx = TILE * s;
   const coreW = MAP_PX_W * s;
   const coreH = MAP_PX_H * s;
   camX = coreW > W ? { min: W - coreW, max: 0 } : { min: (W - coreW) / 2, max: (W - coreW) / 2 };
-  camY = coreH > availH ? { min: H - coreH, max: top } : { min: top + (availH - coreH) / 2, max: top + (availH - coreH) / 2 };
+  // When there's spare height, keep the valley under the banner: the sea fills below.
+  camY = coreH > availH ? { min: H - coreH, max: top } : { min: top, max: top };
 
   Object.assign(overlay.style, { left: '0', top: '0', width: `${coreW}px`, height: `${coreH}px` });
   world.style.setProperty('--s', String(s));
@@ -147,10 +151,11 @@ function fit() {
     view = next;
     renderWorld(terrain, view, landmarks, debug);
     spriteCtx = sizeCanvas(spritesCanvas, view);
+    life.setView(view);
   }
   // First view: the town's main road in the middle, avatar in sight.
   if (first) {
-    core = clampCore({ left: (W - coreW) / 2, top: (H + top) / 2 - 15 * tilePx });
+    core = clampCore({ left: (W - coreW) / 2, top: (H + top) / 2 - (MAP_H / 2) * tilePx });
     core = cameraTarget();
   } else {
     core = clampCore(core);
@@ -189,6 +194,10 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   avatar.update(dt);
+  if (!still) {
+    clock += dt;
+    life.update(dt);
+  }
   if (avatar.moving) manualCam = false;
   if (!manualCam) {
     const t = cameraTarget();
@@ -201,7 +210,9 @@ function frame(now: number) {
     spriteCtx.setTransform(1, 0, 0, 1, 0, 0);
     spriteCtx.clearRect(0, 0, spritesCanvas.width, spritesCanvas.height);
     spriteCtx.restore();
+    life.drawGround(spriteCtx, clock);
     avatar.draw(spriteCtx);
+    life.drawSky(spriteCtx, clock);
   }
   requestAnimationFrame(frame);
 }

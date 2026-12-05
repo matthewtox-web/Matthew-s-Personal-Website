@@ -15,10 +15,12 @@ npm run build      # static output in dist/ (Vercel auto-detects Vite)
 
 ## How it works
 
-- Walk with arrow keys / WASD, or click/tap the ground. Walking into a door (or the
-  flag / helicopter) opens that building's page; bumping a sign reads it.
-- Clicking a building walks the avatar there and goes in. Keyboard users can Tab to a
-  building and press Enter to open it right away. Esc closes a page.
+- Click/tap a building to open its page; when it closes, the avatar appears outside it.
+- Or walk with arrow keys / WASD (or click the ground). Walking into a door, the flag, or
+  the helicopter opens that page; bumping a sign reads it. Esc closes a page.
+- The valley has a landscape on each side: mountains (north), forest (west), beach and
+  ocean (south), desert (east). Ambient life lives in `src/world/life.ts`; it pauses for
+  visitors who prefer reduced motion.
 - On phones the valley is zoomed in and the camera follows the avatar; drag to look around.
 - "List view" (top right) shows everything as a plain page. `/#academic` links straight
   to a building's page.
@@ -32,7 +34,7 @@ All text lives in `src/content.json`. Each landmark looks like:
 {
   "id": "academic",            // unique, lowercase
   "label": "Academic",         // text on the wooden sign
-  "building": "school",        // school | clinic | townhall | house | visitor | chalet | hightech | lab | golf | helipad | signpost
+  "building": "school",        // school | clinic | townhall | house | visitor | hightech | lab | golf | helipad | signpost
   "x": 3, "y": 4,              // top-left tile on the map
   "sign": { "x": 6, "y": 8 },  // tile for the wooden sign
   "title": "Academic",

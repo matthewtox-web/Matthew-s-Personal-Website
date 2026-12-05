@@ -9,7 +9,7 @@
       "label": "Welcome",
       "building": "signpost",
       "x": 17,
-      "y": 23,
+      "y": 15,
       "title": "Welcome to the valley!",
       "sections": [
         {
@@ -18,9 +18,8 @@
         {
           "heading": "How to explore",
           "items": [
-            "Arrow keys or WASD to walk; walk through a door to go in",
             "Click or tap a building to open its page",
-            "Scroll or drag to look around",
+            "Or walk with arrow keys / WASD and go through a door",
             "Prefer reading? Use List view in the top corner"
           ]
         }
@@ -31,10 +30,10 @@
       "label": "About Me",
       "building": "house",
       "x": 12,
-      "y": 17,
+      "y": 9,
       "sign": {
         "x": 15,
-        "y": 19
+        "y": 11
       },
       "title": "About Me",
       "sections": [
@@ -65,10 +64,10 @@
       "label": "Academic",
       "building": "school",
       "x": 8,
-      "y": 10,
+      "y": 2,
       "sign": {
         "x": 11,
-        "y": 14
+        "y": 6
       },
       "title": "Academic",
       "sections": [
@@ -87,10 +86,10 @@
       "label": "Medical",
       "building": "clinic",
       "x": 14,
-      "y": 11,
+      "y": 3,
       "sign": {
         "x": 16,
-        "y": 14
+        "y": 6
       },
       "title": "Medical",
       "sections": [
@@ -109,10 +108,10 @@
       "label": "Service",
       "building": "townhall",
       "x": 19,
-      "y": 11,
+      "y": 3,
       "sign": {
         "x": 22,
-        "y": 14
+        "y": 6
       },
       "title": "Service",
       "sections": [
@@ -137,10 +136,10 @@
       "label": "Outdoors",
       "building": "visitor",
       "x": 17,
-      "y": 17,
+      "y": 9,
       "sign": {
         "x": 22,
-        "y": 19
+        "y": 11
       },
       "title": "Visitor Center",
       "sections": [
@@ -154,16 +153,20 @@
       "label": "Hobbies",
       "building": "golf",
       "x": 27,
-      "y": 9,
+      "y": 1,
       "sign": {
         "x": 28,
-        "y": 14
+        "y": 6
       },
       "title": "Hobbies",
       "sections": [
         {
           "heading": "Golf",
           "text": "[Write about your golf here: home course, handicap, favorite round.]"
+        },
+        {
+          "heading": "Skiing",
+          "text": "[Write about skiing here: favorite mountains, best run, how long you've been skiing.]"
         },
         {
           "text": "[Write about other hobbies here.]"
@@ -175,10 +178,10 @@
       "label": "Travel",
       "building": "helipad",
       "x": 27,
-      "y": 17,
+      "y": 9,
       "sign": {
         "x": 28,
-        "y": 16
+        "y": 8
       },
       "title": "Places I've Travelled",
       "sections": [
@@ -196,10 +199,10 @@
       "label": "Future",
       "building": "hightech",
       "x": 3,
-      "y": 9,
+      "y": 1,
       "sign": {
         "x": 6,
-        "y": 14
+        "y": 6
       },
       "title": "Goals & Future Projects",
       "sections": [
@@ -217,31 +220,14 @@
       ]
     },
     {
-      "id": "skiing",
-      "label": "Skiing",
-      "building": "chalet",
-      "x": 12,
-      "y": 2,
-      "sign": {
-        "x": 14,
-        "y": 5
-      },
-      "title": "Ski Cabin",
-      "sections": [
-        {
-          "text": "[Write about skiing here: favorite mountains, best run, how long you've been skiing.]"
-        }
-      ]
-    },
-    {
       "id": "research",
       "label": "Research",
       "building": "lab",
       "x": 7,
-      "y": 17,
+      "y": 9,
       "sign": {
         "x": 6,
-        "y": 19
+        "y": 11
       },
       "title": "Research Lab",
       "sections": [
