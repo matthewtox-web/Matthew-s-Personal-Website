@@ -8,12 +8,20 @@
       "id": "welcome",
       "label": "Welcome",
       "building": "signpost",
-      "x": 15,
-      "y": 18,
+      "x": 17,
+      "y": 17,
       "title": "Welcome to the valley!",
       "sections": [
         {
-          "text": "[Intro line placeholder] Hi, I'm Matthew. Each building here is a part of my life. Click one to look inside, or switch to List view."
+          "text": "[Write your intro line here.] Hi, I'm Matthew. Each building is a part of my life: walk into a door to step inside, or just click a building."
+        },
+        {
+          "heading": "How to explore",
+          "items": [
+            "Arrow keys or WASD to walk",
+            "Click or tap anywhere to walk there",
+            "Prefer reading? Use List view in the top corner"
+          ]
         }
       ]
     },
@@ -21,13 +29,16 @@
       "id": "about",
       "label": "About Me",
       "building": "house",
-      "x": 9,
-      "y": 13,
-      "sign": { "x": 12, "y": 15 },
+      "x": 12,
+      "y": 11,
+      "sign": { "x": 11, "y": 13 },
       "title": "About Me",
       "sections": [
         {
-          "text": "[Short bio placeholder] I'm Matthew To, from Diamond Bar / Brea, California."
+          "text": "I'm Matthew To, from Diamond Bar / Brea, California."
+        },
+        {
+          "text": "[Write a short bio here: who you are, what drives you, what you're working on now.]"
         }
       ],
       "links": [
@@ -40,9 +51,9 @@
       "id": "academic",
       "label": "Academic",
       "building": "school",
-      "x": 3,
+      "x": 8,
       "y": 4,
-      "sign": { "x": 6, "y": 8 },
+      "sign": { "x": 11, "y": 8 },
       "title": "Academic",
       "sections": [
         {
@@ -51,42 +62,40 @@
         },
         {
           "heading": "iGEM",
-          "text": "Director of Brown's iGEM team."
+          "text": "Director of Brown's iGEM team. [Write about the team's project here.]"
         },
         {
           "heading": "Research interests",
-          "text": "[Lab research interests placeholder]"
-        },
-        { "text": "[Placeholder for more]" }
+          "text": "[Write about your lab research interests here.]"
+        }
       ]
     },
     {
       "id": "medical",
       "label": "Medical",
       "building": "clinic",
-      "x": 9,
+      "x": 14,
       "y": 5,
-      "sign": { "x": 11, "y": 8 },
+      "sign": { "x": 16, "y": 8 },
       "title": "Medical",
       "sections": [
         {
           "heading": "Goal",
-          "text": "Becoming an internal medicine physician."
+          "text": "Becoming an internal medicine physician. [Write about why here.]"
         },
         {
           "heading": "Pomona Valley Hospital",
-          "text": "Volunteer program member."
-        },
-        { "text": "[Placeholder for more]" }
+          "text": "Volunteer program. [Write about your role and what you've learned.]"
+        }
       ]
     },
     {
       "id": "service",
       "label": "Service",
       "building": "townhall",
-      "x": 2,
-      "y": 12,
-      "sign": { "x": 5, "y": 15 },
+      "x": 19,
+      "y": 5,
+      "sign": { "x": 22, "y": 8 },
       "title": "Service",
       "sections": [
         {
@@ -100,20 +109,47 @@
           "heading": "Tutoring",
           "text": "Math and science tutor, 150+ hours."
         },
-        { "text": "[Placeholder for more]" }
+        { "text": "[Write more about your service work here.]" }
+      ]
+    },
+    {
+      "id": "outdoors",
+      "label": "Outdoors",
+      "building": "visitor",
+      "x": 17,
+      "y": 11,
+      "sign": { "x": 22, "y": 13 },
+      "title": "Visitor Center",
+      "sections": [
+        {
+          "text": "[Write about the parks, trails, and outdoor places you love here.]"
+        }
       ]
     },
     {
       "id": "hobbies",
       "label": "Hobbies",
       "building": "golf",
-      "x": 22,
+      "x": 27,
       "y": 3,
-      "sign": { "x": 22, "y": 7 },
+      "sign": { "x": 28, "y": 8 },
       "title": "Hobbies",
       "sections": [
-        { "heading": "Golf", "text": "[Placeholder: home course, handicap, favorite round]" },
-        { "text": "[Placeholder for more]" }
+        { "heading": "Golf", "text": "[Write about your golf here: home course, handicap, favorite round.]" },
+        { "text": "[Write about other hobbies here.]" }
+      ]
+    },
+    {
+      "id": "travel",
+      "label": "Travel",
+      "building": "helipad",
+      "x": 27,
+      "y": 11,
+      "sign": { "x": 28, "y": 10 },
+      "title": "Places I've Travelled",
+      "sections": [
+        { "text": "[Write about the places you've been here.]" },
+        { "heading": "Favorite trip", "text": "[Write about it here.]" }
       ]
     }
   ]

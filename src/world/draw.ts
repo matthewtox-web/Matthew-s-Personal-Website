@@ -4,6 +4,7 @@
  */
 import { P } from './palette';
 import { TILE as T, tileAt, BUILDINGS, type BuildingKind } from './map';
+import { hash } from './noise';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -12,14 +13,6 @@ export function rect(c: Ctx, col: string, x: number, y: number, w: number, h: nu
   c.fillRect(x, y, w, h);
 }
 const px = (c: Ctx, col: string, x: number, y: number) => rect(c, col, x, y, 1, 1);
-
-/** Deterministic 0..1 noise so the map looks the same on every load. */
-export function hash(x: number, y: number, s = 0): number {
-  let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
 
 /** Draw a sprite from text rows; '.' is transparent. */
 export function sprite(c: Ctx, rows: string[], pal: Record<string, string>, ox: number, oy: number) {
@@ -348,12 +341,75 @@ export function sign(c: Ctx, tx: number, ty: number) {
   sprite(c, SIGN, SIGN_PAL, tx * T, ty * T);
 }
 
+function visitor(c: Ctx, x: number, y: number) {
+  const { W, H, roofH } = shell(c, x, y, 5, 3, {
+    roof: P.leafDark, roofDark: P.outline, wall: P.wood, wallDark: P.woodDark, doorCol: 2,
+  });
+  // log-cabin wall lines
+  for (let ly = y + roofH + 3; ly < y + H - 3; ly += 4) {
+    for (let lx = x + 2; lx < x + W - 2; lx += 1) {
+      const inWindowOrDoor = (lx - x) % T >= 3 && (lx - x) % T <= 12;
+      if (!inWindowOrDoor) px(c, P.woodDark, lx, ly);
+    }
+  }
+  // pine emblem on the roof
+  const ex = x + W / 2;
+  const ey = y + 4;
+  rect(c, P.outline, ex - 8, ey - 1, 16, 14);
+  rect(c, P.sand, ex - 7, ey, 14, 12);
+  for (let i = 0; i < 4; i++) rect(c, P.leafDark, ex - 1 - i, ey + 2 + i * 2, 2 + i * 2, 2);
+  rect(c, P.trunk, ex - 1, ey + 10, 2, 2);
+  // flagpole
+  rect(c, P.outline, x + 4, y - 12, 1, 14);
+  rect(c, P.leaf, x + 5, y - 12, 6, 4);
+}
+
+const HELI = [
+  '..oooooooooooooooooooooooooooo....',
+  '...............oo.................',
+  '...........oooooooooo.............',
+  '.........ooggrrrrrrrroo...........',
+  '........ogggrrrrrrrrrrro.......oo.',
+  '.......ogggrrrrrrrrrrrrooooooooro.',
+  '.......oggrrrrrrrrrrrrrrrrrrrrrro.',
+  '.......orrrrrrrrrrrrrrRRRooooooRo.',
+  '........oRRrrrrrrrrrRRRo......oo..',
+  '.........ooRRRRRRRRRRoo...........',
+  '...........oooooooooo.............',
+  '............o......o..............',
+  '.........ooooooooooooooo..........',
+];
+const HELI_PAL = { o: P.outline, r: P.red, R: P.roofRedDark, g: P.glass };
+
+function helipad(c: Ctx, x: number, y: number) {
+  const W = 4 * T;
+  const H = 4 * T;
+  rect(c, P.outline, x + 1, y + 1, W - 2, H - 2);
+  rect(c, P.rockShade, x + 2, y + 2, W - 4, H - 4);
+  rect(c, P.rock, x + 3, y + 3, W - 6, H - 6);
+  ellipse(c, P.yellow, x + W / 2, y + H / 2, 24, 24);
+  ellipse(c, P.rock, x + W / 2, y + H / 2, 21, 21);
+  // the H
+  rect(c, P.white, x + 22, y + 22, 4, 20);
+  rect(c, P.white, x + 38, y + 22, 4, 20);
+  rect(c, P.white, x + 22, y + 30, 20, 4);
+  // windsock
+  rect(c, P.outline, x + W - 6, y - 10, 1, 14);
+  rect(c, P.red, x + W - 5, y - 10, 3, 3);
+  rect(c, P.white, x + W - 2, y - 10, 2, 2);
+  // parked helicopter (shadow, then body)
+  rect(c, P.shadow, x + 10, y + 46, 30, 3);
+  sprite(c, HELI, HELI_PAL, x + 4, y + 34);
+}
+
 const DRAW: Record<BuildingKind, (c: Ctx, x: number, y: number) => void> = {
   school,
   clinic,
   townhall,
   house,
   golf,
+  visitor,
+  helipad,
   signpost: (c, x, y) => sign(c, x / T, y / T),
 };
 
@@ -364,4 +420,80 @@ export function drawBuilding(c: Ctx, kind: BuildingKind, tx: number, ty: number)
     return;
   }
   draw(c, tx * T, ty * T);
+}
+
+/* ---------- Avatar (original character) ---------- */
+
+export type Facing = 'down' | 'up' | 'left' | 'right';
+
+// h hair, s skin, e eyes, b shirt, B shirt shade, p pants, k shoes
+const BODY_DOWN = [
+  '................',
+  '.....oooooo.....',
+  '....ohhhhhho....',
+  '...ohhhhhhhho...',
+  '...ohhhhhhhho...',
+  '...osssssssso...',
+  '...oseesseeso...',
+  '...osssssssso...',
+  '....osssssso....',
+  '...obbbbbbbbo...',
+  '..osbbbbbbbbso..',
+  '..osbBbbbbBbso..',
+  '...obbbbbbbbo...',
+  '....oppppppo....',
+];
+const BODY_UP = [
+  '................',
+  '.....oooooo.....',
+  '....ohhhhhho....',
+  '...ohhhhhhhho...',
+  '...ohhhhhhhho...',
+  '...ohhhhhhhho...',
+  '...ohhhhhhhho...',
+  '...oshhhhhhso...',
+  '....osssssso....',
+  '...obbbbbbbbo...',
+  '..osbbbbbbbbso..',
+  '..osbBbbbbBbso..',
+  '...obbbbbbbbo...',
+  '....oppppppo....',
+];
+const BODY_SIDE = [
+  '................',
+  '.....oooooo.....',
+  '....ohhhhhhho...',
+  '...ohhhhhhhhho..',
+  '...ohhhhhhhhho..',
+  '...ohhhhsssssso.',
+  '...ohhhsssseso..',
+  '...ohhssssssso..',
+  '....osssssssso..',
+  '....obbbbbbbo...',
+  '....obbsbbbbo...',
+  '....obBsBbbbo...',
+  '....obbbbbbbo...',
+  '....oppppppo....',
+];
+const LEGS = [
+  ['....op.oo.po....', '....ok....ko....'], // standing
+  ['....op..o.po....', '....ok....oo....'], // step A
+  ['....op.o..po....', '....oo....ko....'], // step B
+];
+const AV_PAL = {
+  o: P.outline, h: '#3a2a22', s: '#f0c49a', e: P.outline,
+  b: P.roofRed, B: P.roofRedDark, p: P.roofSlateDark, k: P.outline,
+};
+
+/** Draw the avatar with its feet at the bottom of the tile at pixel (x, y). */
+export function avatar(c: Ctx, x: number, y: number, facing: Facing, frame: number) {
+  rect(c, P.shadow, x + 3, y + 14, 10, 2);
+  const body = facing === 'up' ? BODY_UP : facing === 'down' ? BODY_DOWN : BODY_SIDE;
+  const legs = LEGS[frame % 3];
+  const rows = [...body, ...legs];
+  if (facing === 'left') {
+    sprite(c, rows.map((r) => [...r].reverse().join('')), AV_PAL, x, y - 1);
+  } else {
+    sprite(c, rows, AV_PAL, x, y - 1);
+  }
 }

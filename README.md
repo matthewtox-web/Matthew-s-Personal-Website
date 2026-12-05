@@ -13,6 +13,17 @@ npm run dev        # http://localhost:5173  (add ?debug for a tile grid + empty 
 npm run build      # static output in dist/ (Vercel auto-detects Vite)
 ```
 
+## How it works
+
+- Walk with arrow keys / WASD, or click/tap the ground. Walking into a door (or the
+  flag / helicopter) opens that building's page; bumping a sign reads it.
+- Clicking a building walks the avatar there and goes in. Keyboard users can Tab to a
+  building and press Enter to open it right away. Esc closes a page.
+- On phones the valley is zoomed in and the camera follows the avatar; drag to look around.
+- "List view" (top right) shows everything as a plain page. `/#academic` links straight
+  to a building's page.
+- Text in `[square brackets]` is highlighted as a placeholder still to be written.
+
 ## Edit content
 
 All text lives in `src/content.json`. Each landmark looks like:
@@ -21,7 +32,7 @@ All text lives in `src/content.json`. Each landmark looks like:
 {
   "id": "academic",            // unique, lowercase
   "label": "Academic",         // text on the wooden sign
-  "building": "school",        // school | clinic | townhall | house | golf | signpost
+  "building": "school",        // school | clinic | townhall | house | visitor | golf | helipad | signpost
   "x": 3, "y": 4,              // top-left tile on the map
   "sign": { "x": 6, "y": 8 },  // tile for the wooden sign
   "title": "Academic",
