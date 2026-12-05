@@ -1,5 +1,5 @@
 import { MAP_W, MAP_H, BUILDINGS, START, TILE as T, tileAt, inMap } from './map';
-import { avatar as drawAvatar, type Facing } from './draw';
+import { avatar as drawAvatar, poof, type Facing } from './draw';
 import type { Landmark } from '../types';
 
 type Pt = { x: number; y: number };
@@ -22,7 +22,7 @@ export class Grid {
   constructor(landmarks: Landmark[]) {
     for (let y = 0; y < MAP_H; y++) {
       for (let x = 0; x < MAP_W; x++) {
-        if ('MT~'.includes(tileAt(x, y))) this.solid[idx(x, y)] = 1;
+        if ('MT~PO'.includes(tileAt(x, y))) this.solid[idx(x, y)] = 1;
       }
     }
     for (const lm of landmarks) {
@@ -50,6 +50,15 @@ export class Grid {
   doorOf(lm: Landmark): Pt {
     const d = BUILDINGS[lm.building].door;
     return { x: lm.x + d.x, y: lm.y + d.y };
+  }
+
+  /** The walkable tile just outside a landmark's door (or beside a signpost). */
+  outsideOf(lm: Landmark): Pt {
+    const d = lm.building === 'signpost' ? { x: lm.x, y: lm.y } : this.doorOf(lm);
+    for (const dir of [DIRS.down, DIRS.left, DIRS.right, DIRS.up]) {
+      if (this.walkable(d.x + dir.x, d.y + dir.y)) return { x: d.x + dir.x, y: d.y + dir.y };
+    }
+    return d;
   }
 
   walkable(x: number, y: number) {
@@ -110,8 +119,9 @@ export class Avatar {
   private route: Pt[] = [];
   private then: Landmark | null = null;
   private held: Facing[] = [];
-  private steps = 0;
+  private walked = 0; // tiles walked, drives the walk cycle
   private moved = false;
+  private spawnT = 1; // 0..1 while the spawn puff plays
 
   constructor(private grid: Grid) {}
 
@@ -140,30 +150,25 @@ export class Avatar {
     if (!this.route.length && then) this.finish();
   }
 
-  /** Walk to a landmark's door (or next to its sign) and go in. */
-  visit(lm: Landmark) {
-    if (lm.building === 'signpost') this.goTo(this.besideOf({ x: lm.x, y: lm.y }), lm);
-    else this.goTo(this.grid.doorOf(lm), lm);
-  }
-
-  /** Put the avatar just outside the door after leaving a building. */
-  stepOut() {
-    const below = { x: this.tile.x, y: this.tile.y + 1 };
-    if (this.grid.doors.has(idx(this.tile.x, this.tile.y)) && this.grid.walkable(below.x, below.y)) {
-      this.tile = below;
-      this.from = { ...below };
-      this.facing = 'down';
-    }
+  /** Appear at a tile with a puff of dust (used when leaving a building). */
+  spawn(at: Pt, facing: Facing = 'down') {
+    this.tile = { ...at };
+    this.from = { ...at };
+    this.facing = facing;
     this.progress = 1;
     this.route = [];
     this.then = null;
+    this.spawnT = 0;
     this.releaseAll();
   }
 
   update(dt: number) {
     if (this.paused) return;
+    this.spawnT = Math.min(1, this.spawnT + dt * 2.5);
     if (this.moving) {
+      const before = this.progress;
       this.progress = Math.min(1, this.progress + dt * this.speed);
+      this.walked += this.progress - before;
       if (!this.moving) this.arrive();
       return;
     }
@@ -196,8 +201,16 @@ export class Avatar {
 
   draw(c: CanvasRenderingContext2D) {
     const { x, y } = this.pos;
-    const frame = this.moving && this.progress > 0.25 && this.progress < 0.85 ? 1 + (this.steps % 2) : 0;
-    drawAvatar(c, Math.round(x * T), Math.round(y * T), this.facing, frame);
+    const px = Math.round(x * T);
+    const py = Math.round(y * T);
+    // Keep the cycle going between tiles while a key is held or a route continues.
+    const walking = this.moving || this.route.length > 0 || this.held.length > 0;
+    const phase = walking ? Math.floor(this.walked * 2.5) % 4 : -1;
+    if (this.spawnT < 1) {
+      poof(c, px, py, this.spawnT);
+      if (this.spawnT < 0.3) return; // character appears as the dust clears
+    }
+    drawAvatar(c, px, py, this.facing, phase);
   }
 
   private step(t: Pt) {
@@ -207,7 +220,6 @@ export class Avatar {
     this.from = { ...this.tile };
     this.tile = t;
     this.progress = 0;
-    this.steps++;
     if (!this.moved) {
       this.moved = true;
       this.onFirstMove();
@@ -230,13 +242,5 @@ export class Avatar {
     const lm = this.then!;
     this.then = null;
     this.onEnter(lm);
-  }
-
-  /** A walkable tile next to p, preferring below it. */
-  private besideOf(p: Pt): Pt {
-    for (const d of [DIRS.down, DIRS.left, DIRS.right, DIRS.up]) {
-      if (this.grid.walkable(p.x + d.x, p.y + d.y)) return { x: p.x + d.x, y: p.y + d.y };
-    }
-    return p;
   }
 }

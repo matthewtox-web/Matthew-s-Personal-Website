@@ -11,7 +11,6 @@ import { createPageDialog, renderListView } from './pages';
 const data = content as Content;
 const landmarks = data.landmarks;
 const debug = new URLSearchParams(location.search).has('debug');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches;
 
 /* ---------- DOM ---------- */
@@ -39,7 +38,9 @@ app.innerHTML = `
     <div class="overlay" id="overlay"></div>
     </div>
     <p class="hint pixel" id="hint">${
-      touch ? 'Tap to walk · Tap a building to go in' : 'Arrows / WASD to walk · Click a building to go in'
+      touch
+        ? 'Tap a building to go in · Drag to look around'
+        : 'Click a building to go in · Arrows/WASD to walk · Scroll to look around'
     }</p>
   </main>
   <section class="list-view" id="list" hidden aria-label="All content"></section>
@@ -63,29 +64,41 @@ const avatar = new Avatar(grid);
 let spriteCtx: CanvasRenderingContext2D | null = null;
 let view: View | null = null;
 let tilePx = TILE; // size of one tile on screen, in CSS px
-let core = { left: 0, top: 0 }; // valley's top-left on screen
-/** Horizontal camera range. On wide screens min === max (no panning). */
-let camRange = { min: 0, max: 0 };
-let manualCam = false; // true while the visitor has dragged/tabbed the view
-let viewW = 0;
+let core = { left: 0, top: 0 }; // valley's top-left on screen (the camera)
+/** Camera limits per axis. When the valley fits on an axis, min === max. */
+let camX = { min: 0, max: 0 };
+let camY = { min: 0, max: 0 };
+let screen = { w: 0, h: 0, top: 0 };
+let manualCam = false; // true after the visitor scrolls/drags/tabs the view
 
-/** Phones get a closer zoom (at least this scale) and pan sideways. */
-const MIN_ZOOM = 1.25;
+/** Where the avatar reappears when the open page closes. */
+let spawnAfterClose: { x: number; y: number } | null = null;
 
 const page = createPageDialog(() => {
   avatar.paused = false;
-  avatar.stepOut();
+  if (spawnAfterClose) {
+    avatar.spawn(spawnAfterClose);
+    manualCam = false;
+  }
+  spawnAfterClose = null;
   history.replaceState(null, '', location.pathname + location.search);
 });
 
-function openPage(lm: Landmark) {
+/** Open a building's page. The avatar reappears outside it when the page closes. */
+function openPage(lm: Landmark, spawn = true) {
   avatar.paused = true;
   avatar.releaseAll();
+  spawnAfterClose = spawn ? grid.outsideOf(lm) : null;
   page.open(lm);
   history.replaceState(null, '', `#${lm.id}`);
 }
 
-avatar.onEnter = openPage;
+// Walking through a door: come back out of the same door. Bumping a sign: stay put.
+avatar.onEnter = (lm) => {
+  const door = grid.doorOf(lm);
+  const atDoor = lm.building !== 'signpost' && door.x === avatar.tile.x && door.y === avatar.tile.y;
+  openPage(lm, atDoor);
+};
 avatar.onFirstMove = () => hint.classList.add('gone');
 
 buildOverlay();
@@ -93,34 +106,33 @@ fit();
 new ResizeObserver(fit).observe(world);
 
 /**
- * Scale the valley to fit under the banner. On narrow screens it is zoomed in
- * and the camera pans sideways; generated scenery fills everything else.
+ * Size the valley so its elements are big: it fills the screen width (within
+ * limits) and the camera scrolls to show the rest. Scenery fills any gaps.
  */
 function fit() {
   const W = world.clientWidth;
   const H = world.clientHeight;
   if (!W || !H) return;
-  viewW = W;
+  const first = screen.w === 0;
   const top = banner.offsetTop + banner.offsetHeight + 4;
-  const pad = W < 600 ? 4 : 20;
-  const availH = H - top - pad;
-  const fitS = Math.min((W - pad * 2) / MAP_PX_W, availH / MAP_PX_H);
-  const s = Math.max(0.3, fitS, Math.min(MIN_ZOOM, availH / MAP_PX_H));
+  screen = { w: W, h: H, top };
+  const availH = H - top;
+  // Fill the width, but show at least 60% of the valley's height, and keep
+  // phones zoomed in enough to read.
+  const s = Math.max(Math.min(W / MAP_PX_W, availH / (MAP_PX_H * 0.6)), Math.min(1.6, availH / MAP_PX_H), 0.3);
   tilePx = TILE * s;
   const coreW = MAP_PX_W * s;
   const coreH = MAP_PX_H * s;
-  const pan = coreW > W;
-  camRange = pan ? { min: W - coreW, max: 0 } : { min: (W - coreW) / 2, max: (W - coreW) / 2 };
-  core.top = top + Math.max(0, (availH - coreH) / 2);
-  core.left = cameraTarget();
+  camX = coreW > W ? { min: W - coreW, max: 0 } : { min: (W - coreW) / 2, max: (W - coreW) / 2 };
+  camY = coreH > availH ? { min: H - coreH, max: top } : { min: top + (availH - coreH) / 2, max: top + (availH - coreH) / 2 };
 
   Object.assign(overlay.style, { left: '0', top: '0', width: `${coreW}px`, height: `${coreH}px` });
   world.style.setProperty('--s', String(s));
 
-  const x0 = -Math.ceil(camRange.max / tilePx);
-  const y0 = -Math.ceil(core.top / tilePx);
-  const x1 = MAP_W + Math.ceil((W - camRange.min - coreW) / tilePx);
-  const y1 = MAP_H + Math.ceil((H - core.top - coreH) / tilePx);
+  const x0 = -Math.ceil(camX.max / tilePx);
+  const y0 = -Math.ceil(camY.max / tilePx);
+  const x1 = MAP_W + Math.ceil((W - camX.min - coreW) / tilePx);
+  const y1 = MAP_H + Math.ceil((H - camY.min - coreH) / tilePx);
   const next: View = { x0, y0, cols: x1 - x0, rows: y1 - y0 };
 
   for (const cv of [terrain, spritesCanvas]) {
@@ -136,16 +148,36 @@ function fit() {
     renderWorld(terrain, view, landmarks, debug);
     spriteCtx = sizeCanvas(spritesCanvas, view);
   }
+  // First view: the town's main road in the middle, avatar in sight.
+  if (first) {
+    core = clampCore({ left: (W - coreW) / 2, top: (H + top) / 2 - 15 * tilePx });
+    core = cameraTarget();
+  } else {
+    core = clampCore(core);
+  }
   applyCam();
 }
 
-function clampCam(left: number) {
-  return Math.max(camRange.min, Math.min(camRange.max, left));
+function clamp(v: number, r: { min: number; max: number }) {
+  return Math.max(r.min, Math.min(r.max, v));
+}
+function clampCore(c: { left: number; top: number }) {
+  return { left: clamp(c.left, camX), top: clamp(c.top, camY) };
 }
 
-/** Camera position that centers the avatar (clamped to the valley). */
+/** Move the camera only as much as needed to keep the avatar in the middle area. */
 function cameraTarget() {
-  return clampCam(viewW / 2 - (avatar.pos.x + 0.5) * tilePx);
+  const { x, y } = avatar.pos;
+  const ax = core.left + (x + 0.5) * tilePx;
+  const ay = core.top + (y + 0.5) * tilePx;
+  const bandX = [screen.w * 0.3, screen.w * 0.7];
+  const bandY = [screen.top + (screen.h - screen.top) * 0.25, screen.h * 0.75];
+  let { left, top } = core;
+  if (ax < bandX[0]) left += bandX[0] - ax;
+  if (ax > bandX[1]) left -= ax - bandX[1];
+  if (ay < bandY[0]) top += bandY[0] - ay;
+  if (ay > bandY[1]) top -= ay - bandY[1];
+  return clampCore({ left, top });
 }
 
 function applyCam() {
@@ -158,9 +190,10 @@ function frame(now: number) {
   last = now;
   avatar.update(dt);
   if (avatar.moving) manualCam = false;
-  if (!manualCam && camRange.min !== camRange.max) {
-    const target = cameraTarget();
-    core.left += (target - core.left) * Math.min(1, dt * 8);
+  if (!manualCam) {
+    const t = cameraTarget();
+    const k = Math.min(1, dt * 6);
+    core = { left: core.left + (t.left - core.left) * k, top: core.top + (t.top - core.top) * k };
     applyCam();
   }
   if (spriteCtx && view) {
@@ -174,20 +207,38 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame);
 
-// Drag to look around (only matters when the valley is wider than the screen).
-let drag: { x: number; left: number; moved: boolean } | null = null;
+function lookAround(dx: number, dy: number) {
+  manualCam = true;
+  core = clampCore({ left: core.left + dx, top: core.top + dy });
+  applyCam();
+}
+
+// Scroll wheel / trackpad looks around.
+world.addEventListener(
+  'wheel',
+  (e) => {
+    if (page.isOpen) return;
+    e.preventDefault();
+    lookAround(-e.deltaX, -e.deltaY);
+  },
+  { passive: false },
+);
+
+// Drag to look around.
+let drag: { x: number; y: number; moved: boolean } | null = null;
 let dragged = false;
 world.addEventListener('pointerdown', (e) => {
-  drag = { x: e.clientX, left: core.left, moved: false };
+  drag = { x: e.clientX, y: e.clientY, moved: false };
 });
 world.addEventListener('pointermove', (e) => {
-  if (!drag || camRange.min === camRange.max) return;
+  if (!drag) return;
   const dx = e.clientX - drag.x;
-  if (!drag.moved && Math.abs(dx) < 8) return;
+  const dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 8) return;
   drag.moved = true;
-  manualCam = true;
-  core.left = clampCam(drag.left + dx);
-  applyCam();
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  lookAround(dx, dy);
 });
 addEventListener('pointerup', () => {
   dragged = !!drag?.moved;
@@ -209,7 +260,10 @@ overlay.addEventListener('focusin', (e) => {
   const el = e.target as HTMLElement;
   if (!el.matches(':focus-visible')) return;
   manualCam = true;
-  core.left = clampCam(viewW / 2 - (el.offsetLeft + el.offsetWidth / 2));
+  core = clampCore({
+    left: screen.w / 2 - (el.offsetLeft + el.offsetWidth / 2),
+    top: (screen.h + screen.top) / 2 - (el.offsetTop + el.offsetHeight / 2),
+  });
   applyCam();
 });
 
@@ -228,9 +282,7 @@ function place(el: HTMLElement, x: number, y: number, w: number, h: number) {
 
 function activate(e: MouseEvent, lm: Landmark) {
   e.stopPropagation();
-  // Keyboard activation (detail 0) or reduced motion: open right away.
-  if (e.detail === 0 || reducedMotion) openPage(lm);
-  else avatar.visit(lm);
+  openPage(lm);
 }
 
 function buildOverlay() {
@@ -321,3 +373,5 @@ function openFromHash() {
 }
 openFromHash();
 addEventListener('hashchange', openFromHash);
+
+if (import.meta.env.DEV) Object.assign(window, { __avatar: avatar });

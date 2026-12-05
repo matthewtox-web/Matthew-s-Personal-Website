@@ -3,8 +3,10 @@ import { hash, vnoise } from './noise';
 /**
  * The valley, one character per 16x16 tile.
  *
- *   M  mountain      T  tree         .  grass      ,  flowers
- *   =  dirt path     ~  river        #  bridge
+ *   T  tree          .  grass        ,  flowers      =  dirt path
+ *   ~  river         #  bridge       M  mountain
+ *   S  snow          P  snowy pine   k  ski tracks   O  snowman
+ *   s  grass with snow patches (where the snowfield meets the valley)
  *
  * Buildings are NOT drawn here: they come from content.json (building, x, y)
  * and sit on top of grass. To add a landmark, pick an empty lot (open /?debug),
@@ -16,33 +18,42 @@ export const TILE = 16;
 export const MAP_ROWS: string[] = [
   // 0         1         2         3
   // 0123456789012345678901234567890123
-  'MMMMMMMMMMMMMMMMMMMMMMMMM~~MMMMMMM', // 0
-  'MMMMMMMMMMMMMMMMMMMMMMMMM~~MMMMMMM', // 1
-  'MM.T..T.......T.......T..~~..T..MM', // 2
-  'MM...,.T.........,.......~~.....MM', // 3
-  'MM.......................~~.....MM', // 4
-  'MM.......................~~.....MM', // 5
-  'MM.......................~~.....MM', // 6
-  'MMT......................~~..=..MM', // 7
-  'MM........=....=.....=...~~..=.TMM', // 8
-  'MM...====================##===,.MM', // 9
-  'MMT.,......,....=...,....~~..=..MM', // 10
-  'MM..............=......T.~~.....MM', // 11
-  'MM.T............=........~~.....MM', // 12
-  'MMT.............=........~~.....MM', // 13
-  'MM......===============..~~.....MM', // 14
-  'MM.....,........=.......~~.....TMM', // 15
-  'MM.T.........,..=.......~~..T...MM', // 16
-  'MM....T...T..T..=.......~~....T.MM', // 17
-  'MM...T..........=..T..T.~~.T,...MM', // 18
-  'MMTTTTTTTTTTTTTT=TTTTTTT~~TTTTTTMM', // 19
+  'PPPPSPPSPPSPPSPPSPPSPPSPP~~PSPPSPP', // 0
+  'PPSkSSkSSSPSSSSSSPSSSSPSS~~SSSPSPP', // 1
+  'PPSSkSSkSSSSSSSSSSPSSSSSS~~SSSSSPP', // 2
+  'PPPSSkSSkSSSSSSSSSSSSSSSS~~SSSSSPP', // 3
+  'PPSSSSkSSkSSSSSSSSSSPSSSS~~SSSSPPP', // 4
+  'PPSSSSSkSSkSS=SSSOSSSSSPS~~SSSSSPP', // 5
+  'PPSSPSSSSPSSS=SSSSSPSSSSS~~SSPSSPP', // 6
+  'TTsssssssssss=sssssssssss~~sssssTT', // 7
+  'TT.T..T......=T.......T..~~..T..TT', // 8
+  'TT.....T.....=...,.......~~.....TT', // 9
+  'TT...........=...........~~.....TT', // 10
+  'TT...........=...........~~.....TT', // 11
+  'TT...........=...........~~.....TT', // 12
+  'TTT..=.......=...........~~..=..TT', // 13
+  'TT...=....=..=.=.....=...~~..=.TTT', // 14
+  'TT...====================##===,.TT', // 15
+  'TTT.,......,....=...,....~~..=..TT', // 16
+  'TT..............=......T.~~.....TT', // 17
+  'TT.T............=........~~.....TT', // 18
+  'TTT.............=........~~.....TT', // 19
+  'TT......===============..~~.....TT', // 20
+  'TT.....,........=.......~~.....TTT', // 21
+  'TT...........,..=.......~~..T...TT', // 22
+  'TT........T..T..=.......~~....T.TT', // 23
+  'TT...T..........=..T..T.~~.T,...TT', // 24
+  'TTTTTTTTTTTTTTTT=TTTTTTT~~TTTTTTTT', // 25
 ];
 
 export const MAP_W = MAP_ROWS[0].length;
 export const MAP_H = MAP_ROWS.length;
 
 /** Where the avatar starts: on the entrance path. */
-export const START = { x: 16, y: 18 };
+export const START = { x: 16, y: 22 };
+
+/** Rows 0..SNOW_ROWS-1 are the snowfield. */
+export const SNOW_ROWS = 8;
 
 if (import.meta.env.DEV) {
   MAP_ROWS.forEach((r, i) => {
@@ -57,28 +68,18 @@ export function tileAt(x: number, y: number): string {
   return inMap(x, y) ? MAP_ROWS[y][x] : outerTile(x, y);
 }
 
-/** Scenery beyond the valley: peaks above, forest and meadows elsewhere. */
+/** Scenery beyond the valley: snowy forest and distant peaks above, woods elsewhere. */
 function outerTile(x: number, y: number): string {
   // The river and the entrance path run on past the edges.
   const riverAt = (yy: number) => (yy < MAP_H / 2 ? [25, 26] : [24, 25]);
   if ((y < 0 || y >= MAP_H) && riverAt(y).includes(x)) return '~';
   if (y >= MAP_H && x === START.x) return '=';
 
-  if (y < 0) return 'M';
-
   const v = vnoise(x, y, 7);
   const r = hash(x, y, 99);
-  const d = Math.max(x < 0 ? -x : x >= MAP_W ? x - MAP_W + 1 : 0, y >= MAP_H ? y - MAP_H + 1 : 0);
-
-  if (y >= MAP_H) {
-    if (d <= 1 && x >= 0 && x < MAP_W) return 'T';
-    if (v > 0.88) return '~';
-    if (v > 0.6) return r < 0.15 ? ',' : '.';
-    return r < 0.12 ? '.' : 'T';
-  }
-  if (d <= 1) return 'M';
-  if (v < 0.38) return 'M';
-  if (v > 0.9) return '~';
+  if (y < -2) return 'M';
+  if (y < SNOW_ROWS) return r < 0.6 ? 'P' : 'S';
+  if (v > 0.88) return '~';
   if (v > 0.62) return r < 0.15 ? ',' : '.';
   return r < 0.1 ? '.' : 'T';
 }
@@ -90,6 +91,9 @@ export const BUILDINGS = {
   townhall: { w: 5, h: 3, door: { x: 2, y: 2 }, open: false },
   house: { w: 3, h: 3, door: { x: 1, y: 2 }, open: false },
   visitor: { w: 5, h: 3, door: { x: 2, y: 2 }, open: false },
+  chalet: { w: 4, h: 3, door: { x: 1, y: 2 }, open: false },
+  hightech: { w: 4, h: 4, door: { x: 2, y: 3 }, open: false },
+  lab: { w: 4, h: 3, door: { x: 1, y: 2 }, open: false },
   golf: { w: 4, h: 4, door: { x: 2, y: 1 }, open: true }, // door = the flag
   helipad: { w: 4, h: 4, door: { x: 1, y: 2 }, open: true }, // door = the helicopter
   signpost: { w: 1, h: 1, door: { x: 0, y: 0 }, open: false },
@@ -99,7 +103,7 @@ export type BuildingKind = keyof typeof BUILDINGS;
 
 /** Open grass reserved for future buildings (tile rects). */
 export const FUTURE_LOTS = [
-  { x: 3, y: 4, w: 4, h: 3, note: 'Lot A: west end of the main road' },
-  { x: 7, y: 11, w: 4, h: 3, note: 'Lot B: west end of the lower road' },
-  { x: 20, y: 15, w: 3, h: 3, note: 'Lot C: by the river, east of the entrance' },
+  { x: 28, y: 2, w: 3, h: 3, note: 'Lot A: snowfield, across the river' },
+  { x: 3, y: 21, w: 4, h: 3, note: 'Lot B: southwest meadow, below the lab' },
+  { x: 20, y: 21, w: 3, h: 3, note: 'Lot C: by the river, east of the entrance' },
 ];

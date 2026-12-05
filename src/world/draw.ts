@@ -67,6 +67,7 @@ export function flowers(c: Ctx, ox: number, oy: number, tx: number, ty: number) 
 }
 
 const isPathLike = (ch: string) => ch === '=' || ch === '#';
+const isSnow = (ch: string) => 'SPkO'.includes(ch);
 
 export function path(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
   rect(c, P.dirt, ox, oy, T, T);
@@ -87,7 +88,9 @@ export function path(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
     for (let i = 0; i < T; i++) {
       const [x, y] = at(i);
       px(c, P.dirtDark, x - dx, y - dy);
-      px(c, hash(tx * 3 + i, ty, dx + dy * 7) > 0.35 ? P.grass : P.grassDark, x, y);
+      const snowy = isSnow(tileAt(tx + dx, ty + dy));
+      const light = hash(tx * 3 + i, ty, dx + dy * 7) > 0.35;
+      px(c, snowy ? (light ? P.snow : P.snowShade) : light ? P.grass : P.grassDark, x, y);
     }
   }
 }
@@ -185,6 +188,77 @@ export function tree(c: Ctx, ox: number, oy: number, tx: number, ty: number, swa
   sprite(c, TREE.slice(0, TREE_CANOPY_ROWS), TREE_PAL, ox + sway, oy);
 }
 
+export function snow(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  rect(c, P.snow, ox, oy, T, T);
+  for (let i = 0; i < 4; i++) {
+    const x = ox + 1 + Math.floor(hash(tx, ty, i + 100) * 12);
+    const y = oy + 1 + Math.floor(hash(tx, ty, i + 110) * 14);
+    if (i < 3) rect(c, P.snowShade, x, y, 3, 1);
+    else px(c, P.white, x, y);
+  }
+}
+
+/** Evergreen with snow on its boughs. */
+export function pine(c: Ctx, ox: number, oy: number, tx: number, ty: number, sway = 0) {
+  snow(c, ox, oy, tx, ty);
+  rect(c, P.snowShade, ox + 3, oy + 14, 10, 2);
+  rect(c, P.outline, ox + 6, oy + 11, 4, 4);
+  rect(c, P.trunk, ox + 7, oy + 11, 2, 4);
+  const tiers: [number, number, number][] = [[0, 5, 3], [3, 9, 5], [6, 13, 7]];
+  for (const [t, b, hw] of tiers) {
+    for (let y = t; y <= b; y++) {
+      const w = Math.round(((y - t) / (b - t)) * hw);
+      const shift = y < 7 ? sway : 0;
+      for (let x = -w; x <= w; x++) {
+        let col: string = x > 0 ? P.leafDark : P.leaf;
+        if (Math.abs(x) === w || y === b) col = P.outline;
+        else if (y - t < 2 || (x === -w + 1 && y < b - 1)) col = P.snow;
+        px(c, col, ox + 8 + x + shift, oy + y);
+      }
+    }
+  }
+}
+
+function skiTracks(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  snow(c, ox, oy, tx, ty);
+  for (let i = 0; i < T; i++) {
+    const x = Math.round(5 + 3 * Math.sin((i / T) * Math.PI * 2 + tx));
+    px(c, P.snowShade, ox + x, oy + i);
+    px(c, P.snowShade, ox + x + 3, oy + i);
+  }
+}
+
+function snowman(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  snow(c, ox, oy, tx, ty);
+  rect(c, P.snowShade, ox + 3, oy + 14, 10, 2);
+  ellipse(c, P.outline, ox + 8, oy + 10, 5, 5);
+  ellipse(c, P.white, ox + 8, oy + 10, 4, 4);
+  ellipse(c, P.outline, ox + 8, oy + 4, 4, 3);
+  ellipse(c, P.white, ox + 8, oy + 4, 3, 2);
+  px(c, P.outline, ox + 7, oy + 4);
+  px(c, P.outline, ox + 9, oy + 4);
+  rect(c, P.roofGold, ox + 8, oy + 5, 2, 1); // carrot
+  rect(c, P.red, ox + 5, oy + 7, 6, 1); // scarf
+  rect(c, P.outline, ox + 5, oy, 6, 2); // hat
+  rect(c, P.woodDark, ox + 1, oy + 8, 3, 1); // twig arms
+  rect(c, P.woodDark, ox + 12, oy + 8, 3, 1);
+}
+
+/** Grass where the snowfield thins out. */
+function snowEdge(c: Ctx, ox: number, oy: number, tx: number, ty: number) {
+  grass(c, ox, oy, tx, ty);
+  for (let x = 0; x < T; x++) {
+    const h = 3 + Math.floor(hash(tx * T + x, ty, 120) * 3) + (x % 5 === 0 ? 2 : 0);
+    rect(c, P.snow, ox + x, oy, 1, h);
+    px(c, P.snowShade, ox + x, oy + h);
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = ox + 2 + Math.floor(hash(tx, ty, i + 130) * 10);
+    const y = oy + 9 + Math.floor(hash(tx, ty, i + 140) * 4);
+    rect(c, P.snow, x, y, 3, 2);
+  }
+}
+
 export function drawTile(c: Ctx, tx: number, ty: number) {
   const ox = tx * T;
   const oy = ty * T;
@@ -193,7 +267,12 @@ export function drawTile(c: Ctx, tx: number, ty: number) {
     case 'T': return tree(c, ox, oy, tx, ty);
     case ',': return flowers(c, ox, oy, tx, ty);
     case '=': return path(c, ox, oy, tx, ty);
-    case '~': return ty <= 1 ? waterfall(c, ox, oy, tx, ty) : water(c, ox, oy, tx, ty);
+    case '~': return ty < 0 ? waterfall(c, ox, oy, tx, ty) : water(c, ox, oy, tx, ty);
+    case 'S': return snow(c, ox, oy, tx, ty);
+    case 'P': return pine(c, ox, oy, tx, ty);
+    case 'k': return skiTracks(c, ox, oy, tx, ty);
+    case 'O': return snowman(c, ox, oy, tx, ty);
+    case 's': return snowEdge(c, ox, oy, tx, ty);
     case '#': return bridge(c, ox, oy, tx, ty);
     default: return grass(c, ox, oy, tx, ty);
   }
@@ -402,6 +481,127 @@ function helipad(c: Ctx, x: number, y: number) {
   sprite(c, HELI, HELI_PAL, x + 4, y + 34);
 }
 
+function chalet(c: Ctx, x: number, y: number) {
+  // chimney with a puff of smoke
+  rect(c, P.outline, x + 44, y - 6, 8, 12);
+  rect(c, P.brick, x + 45, y - 5, 6, 10);
+  rect(c, P.snow, x + 44, y - 7, 8, 2);
+  ellipse(c, P.snowShade, x + 50, y - 12, 3, 2);
+  ellipse(c, P.white, x + 54, y - 16, 2, 2);
+  const { W, roofH } = shell(c, x, y, 4, 3, {
+    roof: P.snow, roofDark: P.snowShade, wall: P.wood, wallDark: P.woodDark, doorCol: 1,
+  });
+  // log lines
+  for (let ly = y + roofH + 3; ly < y + 45; ly += 4) {
+    for (let lx = x + 2; lx < x + W - 2; lx++) {
+      const gap = (lx - x) % T >= 3 && (lx - x) % T <= 12;
+      if (!gap) px(c, P.woodDark, lx, ly);
+    }
+  }
+  // warm lit windows
+  for (const col of [0, 2, 3]) rect(c, P.yellow, x + col * T + 4, y + roofH + Math.floor((48 - roofH) / 2) - 4, 8, 3);
+  // icicles under the eave
+  for (let ix = x + 3; ix < x + W - 3; ix += 5) rect(c, P.glass, ix, y + roofH, 1, 2 + (ix % 3));
+  // skis leaning by the door
+  rect(c, P.outline, x + 29, y + 30, 6, 17);
+  rect(c, P.red, x + 30, y + 31, 2, 15);
+  rect(c, P.roofSlate, x + 33, y + 31, 1, 15);
+  rect(c, P.yellow, x + 32, y + 31, 1, 15);
+}
+
+const NEON = '#7fe8f0';
+const STEEL = '#3a4256';
+const STEEL_DARK = '#272d3d';
+
+function hightech(c: Ctx, x: number, y: number) {
+  const W = 4 * T;
+  const H = 4 * T;
+  rect(c, P.shadow, x + 4, y + H - 1, W - 4, 3);
+  // antenna + dish
+  rect(c, P.outline, x + 46, y - 12, 2, 16);
+  rect(c, P.red, x + 45, y - 14, 4, 3);
+  ellipse(c, P.outline, x + 16, y + 1, 6, 3);
+  ellipse(c, P.white, x + 16, y + 1, 5, 2);
+  // tower body
+  rect(c, P.outline, x + 3, y + 3, W - 6, H - 4);
+  rect(c, STEEL, x + 4, y + 4, W - 8, H - 6);
+  rect(c, STEEL_DARK, x + W / 2, y + 4, W / 2 - 4, H - 6);
+  // glass grid
+  for (let gy = y + 8; gy < y + H - 20; gy += 7) {
+    for (let gx = x + 7; gx < x + W - 9; gx += 9) {
+      rect(c, P.glassDark, gx, gy, 7, 5);
+      rect(c, P.glass, gx, gy, 7, 2);
+    }
+  }
+  // neon trim
+  rect(c, NEON, x + 4, y + 4, W - 8, 1);
+  rect(c, NEON, x + 4, y + H - 19, W - 8, 1);
+  rect(c, NEON, x + W / 2 - 1, y + 5, 1, H - 24);
+  // glass sliding door
+  const dx = x + 2 * T + 1;
+  rect(c, P.outline, dx - 1, y + H - 16, 16, 15);
+  rect(c, P.glassDark, dx, y + H - 15, 14, 13);
+  rect(c, P.glass, dx, y + H - 15, 6, 13);
+  rect(c, NEON, dx + 6, y + H - 15, 1, 13);
+  // side panels
+  rect(c, STEEL_DARK, x + 6, y + H - 15, 22, 12);
+  for (let i = 0; i < 3; i++) rect(c, NEON, x + 8 + i * 7, y + H - 10, 4, 1);
+}
+
+const HELIX_PINK = '#f08ab4';
+
+/** High-tech research lab: steel and glass, a bio-dome, and a glowing DNA helix. */
+function lab(c: Ctx, x: number, y: number) {
+  const W = 4 * T;
+  const H = 3 * T;
+  rect(c, P.shadow, x + 4, y + H - 1, W - 4, 3);
+  // glass bio-dome
+  ellipse(c, P.outline, x + 18, y + 15, 13, 12);
+  ellipse(c, P.glassDark, x + 18, y + 15, 12, 11);
+  ellipse(c, P.glass, x + 15, y + 12, 7, 6);
+  for (let i = -12; i <= 12; i += 6) rect(c, P.outline, x + 18 + i, y + 4 + Math.abs(i) / 2, 1, 12 - Math.abs(i) / 2);
+  px(c, P.white, x + 12, y + 8);
+  px(c, P.white, x + 13, y + 7);
+  // DNA helix sign on a mast
+  rect(c, P.outline, x + 41, y - 2, 16, 20);
+  rect(c, STEEL_DARK, x + 42, y - 1, 14, 18);
+  for (let i = 0; i < 17; i++) {
+    const o = Math.round(Math.sin((i / 17) * Math.PI * 2.5) * 4);
+    px(c, NEON, x + 49 + o, y + i);
+    px(c, HELIX_PINK, x + 49 - o, y + i);
+    if (i % 3 === 0) rect(c, P.glassDark, x + 49 - Math.abs(o), y + i, Math.abs(o) * 2, 1);
+  }
+  // body
+  rect(c, P.outline, x + 1, y + 15, W - 2, H - 16);
+  rect(c, STEEL, x + 2, y + 16, W - 4, H - 18);
+  rect(c, STEEL_DARK, x + W / 2, y + 16, W / 2 - 2, H - 18);
+  rect(c, NEON, x + 2, y + 16, W - 4, 1);
+  // vents
+  for (const vx of [34, 58]) {
+    rect(c, P.outline, x + vx - 1, y + 10, 5, 6);
+    rect(c, P.rockShade, x + vx, y + 11, 3, 4);
+  }
+  // long lab window with glowing flasks
+  rect(c, P.outline, x + 33, y + 20, 27, 11);
+  rect(c, P.glassDark, x + 34, y + 21, 25, 9);
+  rect(c, P.glass, x + 34, y + 21, 25, 3);
+  for (const fx of [37, 45, 53]) {
+    rect(c, P.white, x + fx + 1, y + 23, 1, 3);
+    rect(c, fx === 45 ? HELIX_PINK : P.green, x + fx, y + 26, 3, 3);
+  }
+  rect(c, P.outline, x + 3, y + 20, 10, 11);
+  rect(c, P.glassDark, x + 4, y + 21, 8, 9);
+  rect(c, P.glass, x + 4, y + 21, 8, 3);
+  // neon base strip
+  rect(c, NEON, x + 2, y + H - 5, W - 4, 1);
+  // glass sliding door
+  const dx = x + T + 1;
+  rect(c, P.outline, dx - 1, y + H - 16, 16, 15);
+  rect(c, P.glassDark, dx, y + H - 15, 14, 13);
+  rect(c, P.glass, dx, y + H - 15, 6, 13);
+  rect(c, NEON, dx + 6, y + H - 15, 1, 13);
+}
+
 const DRAW: Record<BuildingKind, (c: Ctx, x: number, y: number) => void> = {
   school,
   clinic,
@@ -410,6 +610,9 @@ const DRAW: Record<BuildingKind, (c: Ctx, x: number, y: number) => void> = {
   golf,
   visitor,
   helipad,
+  chalet,
+  hightech,
+  lab,
   signpost: (c, x, y) => sign(c, x / T, y / T),
 };
 
@@ -426,7 +629,7 @@ export function drawBuilding(c: Ctx, kind: BuildingKind, tx: number, ty: number)
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
-// h hair, s skin, e eyes, b shirt, B shirt shade, p pants, k shoes
+// h hair, s skin, e eyes, b shirt, B shirt shade. Rows 0-12; legs and hands are added per frame.
 const BODY_DOWN = [
   '................',
   '.....oooooo.....',
@@ -438,10 +641,9 @@ const BODY_DOWN = [
   '...osssssssso...',
   '....osssssso....',
   '...obbbbbbbbo...',
-  '..osbbbbbbbbso..',
-  '..osbBbbbbBbso..',
+  '..obbbbbbbbbbo..',
+  '..obBbbbbbbBbo..',
   '...obbbbbbbbo...',
-  '....oppppppo....',
 ];
 const BODY_UP = [
   '................',
@@ -454,10 +656,9 @@ const BODY_UP = [
   '...oshhhhhhso...',
   '....osssssso....',
   '...obbbbbbbbo...',
-  '..osbbbbbbbbso..',
-  '..osbBbbbbBbso..',
+  '..obbbbbbbbbbo..',
+  '..obBbbbbbbBbo..',
   '...obbbbbbbbo...',
-  '....oppppppo....',
 ];
 const BODY_SIDE = [
   '................',
@@ -470,30 +671,72 @@ const BODY_SIDE = [
   '...ohhssssssso..',
   '....osssssssso..',
   '....obbbbbbbo...',
-  '....obbsbbbbo...',
-  '....obBsBbbbo...',
   '....obbbbbbbo...',
-  '....oppppppo....',
+  '....obBbbbbbo...',
+  '....obbbbbbbo...',
 ];
-const LEGS = [
-  ['....op.oo.po....', '....ok....ko....'], // standing
-  ['....op..o.po....', '....ok....oo....'], // step A
-  ['....op.o..po....', '....oo....ko....'], // step B
-];
+// Legs: rows 13-15. Walk cycle = [stride A, passing, stride B, passing].
+const LEGS_FRONT = {
+  stand: ['....oppppppo....', '....opp..ppo....', '....okk..kko....'],
+  a: ['....oppppppo....', '....opp..oko....', '....okk.........'],
+  b: ['....oppppppo....', '....oko..ppo....', '.........kko....'],
+};
+const LEGS_SIDE = {
+  stand: ['....oppppppo....', '......oppo......', '......okkko.....'],
+  a: ['....oppppppo....', '....opo..opo....', '...okk....okk...'],
+  b: ['....oppppppo....', '.....opo.opo....', '....okk...okk...'],
+  pass: ['....oppppppo....', '......oppo......', '......okko......'],
+};
 const AV_PAL = {
   o: P.outline, h: '#3a2a22', s: '#f0c49a', e: P.outline,
   b: P.roofRed, B: P.roofRedDark, p: P.roofSlateDark, k: P.outline,
 };
+const SKIN = '#f0c49a';
 
-/** Draw the avatar with its feet at the bottom of the tile at pixel (x, y). */
-export function avatar(c: Ctx, x: number, y: number, facing: Facing, frame: number) {
+/**
+ * Draw the avatar standing on the tile whose top-left is pixel (x, y).
+ * `phase` is 0..3 through the walk cycle, or -1 when standing still.
+ */
+export function avatar(c: Ctx, x: number, y: number, facing: Facing, phase: number) {
   rect(c, P.shadow, x + 3, y + 14, 10, 2);
+  const side = facing === 'left' || facing === 'right';
   const body = facing === 'up' ? BODY_UP : facing === 'down' ? BODY_DOWN : BODY_SIDE;
-  const legs = LEGS[frame % 3];
-  const rows = [...body, ...legs];
-  if (facing === 'left') {
-    sprite(c, rows.map((r) => [...r].reverse().join('')), AV_PAL, x, y - 1);
+  let legs: string[];
+  if (side) legs = phase === 0 ? LEGS_SIDE.a : phase === 2 ? LEGS_SIDE.b : phase < 0 ? LEGS_SIDE.stand : LEGS_SIDE.pass;
+  else legs = phase === 0 ? LEGS_FRONT.a : phase === 2 ? LEGS_FRONT.b : LEGS_FRONT.stand;
+  const bob = phase === 1 || phase === 3 ? -1 : 0;
+  const flip = facing === 'left';
+  const rows = [...body, ...legs].map((r) => (flip ? [...r].reverse().join('') : r));
+  // body bobs; feet stay planted
+  sprite(c, rows.slice(0, 13), AV_PAL, x, y - 1 + bob);
+  sprite(c, rows.slice(13), AV_PAL, x, y + 12);
+
+  // swinging hands
+  const hand = (hx: number, hy: number) => {
+    const fx = flip ? 14 - hx : hx;
+    rect(c, P.outline, x + fx - 1, y + hy - 1 + bob, 4, 4);
+    rect(c, SKIN, x + fx, y + hy + bob, 2, 2);
+  };
+  if (side) {
+    hand(phase === 0 ? 9 : phase === 2 ? 4 : 7, 10);
   } else {
-    sprite(c, rows, AV_PAL, x, y - 1);
+    const swing = phase === 0 ? 1 : phase === 2 ? -1 : 0;
+    hand(1, 10 + swing);
+    hand(13, 10 - swing);
+  }
+}
+
+/** A little puff of dust when the avatar appears. t runs 0..1. */
+export function poof(c: Ctx, x: number, y: number, t: number) {
+  const r = 3 + t * 9;
+  const cx = x + 8;
+  const cy = y + 10;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const px0 = Math.round(cx + Math.cos(a) * r);
+    const py0 = Math.round(cy + Math.sin(a) * r * 0.6);
+    const size = t < 0.6 ? 2 : 1;
+    rect(c, P.outline, px0 - 1, py0 - 1, size + 2, size + 2);
+    rect(c, P.white, px0, py0, size, size);
   }
 }

@@ -32,7 +32,7 @@ All text lives in `src/content.json`. Each landmark looks like:
 {
   "id": "academic",            // unique, lowercase
   "label": "Academic",         // text on the wooden sign
-  "building": "school",        // school | clinic | townhall | house | visitor | golf | helipad | signpost
+  "building": "school",        // school | clinic | townhall | house | visitor | chalet | hightech | lab | golf | helipad | signpost
   "x": 3, "y": 4,              // top-left tile on the map
   "sign": { "x": 6, "y": 8 },  // tile for the wooden sign
   "title": "Academic",

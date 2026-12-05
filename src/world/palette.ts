@@ -26,7 +26,8 @@ export const P = {
   rock: '#b0906e',
   rockShade: '#8a6c52',
   rockDark: '#6a503e',
-  snow: '#f6efe0',
+  snow: '#f6f1e6',
+  snowShade: '#d6d6d8',
 
   wood: '#b07840',
   woodDark: '#7d522a',

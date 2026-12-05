@@ -9,17 +9,18 @@
       "label": "Welcome",
       "building": "signpost",
       "x": 17,
-      "y": 17,
+      "y": 23,
       "title": "Welcome to the valley!",
       "sections": [
         {
-          "text": "[Write your intro line here.] Hi, I'm Matthew. Each building is a part of my life: walk into a door to step inside, or just click a building."
+          "text": "[Write your intro line here.] Hi, I'm Matthew. Each building is a part of my life: click one, or walk your character through its door."
         },
         {
           "heading": "How to explore",
           "items": [
-            "Arrow keys or WASD to walk",
-            "Click or tap anywhere to walk there",
+            "Arrow keys or WASD to walk; walk through a door to go in",
+            "Click or tap a building to open its page",
+            "Scroll or drag to look around",
             "Prefer reading? Use List view in the top corner"
           ]
         }
@@ -30,8 +31,11 @@
       "label": "About Me",
       "building": "house",
       "x": 12,
-      "y": 11,
-      "sign": { "x": 11, "y": 13 },
+      "y": 17,
+      "sign": {
+        "x": 15,
+        "y": 19
+      },
       "title": "About Me",
       "sections": [
         {
@@ -42,9 +46,18 @@
         }
       ],
       "links": [
-        { "label": "Download résumé", "href": "#" },
-        { "label": "Email", "href": "mailto:hello@example.com" },
-        { "label": "LinkedIn", "href": "#" }
+        {
+          "label": "Download résumé",
+          "href": "#"
+        },
+        {
+          "label": "Email",
+          "href": "mailto:hello@example.com"
+        },
+        {
+          "label": "LinkedIn",
+          "href": "#"
+        }
       ]
     },
     {
@@ -52,8 +65,11 @@
       "label": "Academic",
       "building": "school",
       "x": 8,
-      "y": 4,
-      "sign": { "x": 11, "y": 8 },
+      "y": 10,
+      "sign": {
+        "x": 11,
+        "y": 14
+      },
       "title": "Academic",
       "sections": [
         {
@@ -63,10 +79,6 @@
         {
           "heading": "iGEM",
           "text": "Director of Brown's iGEM team. [Write about the team's project here.]"
-        },
-        {
-          "heading": "Research interests",
-          "text": "[Write about your lab research interests here.]"
         }
       ]
     },
@@ -75,8 +87,11 @@
       "label": "Medical",
       "building": "clinic",
       "x": 14,
-      "y": 5,
-      "sign": { "x": 16, "y": 8 },
+      "y": 11,
+      "sign": {
+        "x": 16,
+        "y": 14
+      },
       "title": "Medical",
       "sections": [
         {
@@ -94,8 +109,11 @@
       "label": "Service",
       "building": "townhall",
       "x": 19,
-      "y": 5,
-      "sign": { "x": 22, "y": 8 },
+      "y": 11,
+      "sign": {
+        "x": 22,
+        "y": 14
+      },
       "title": "Service",
       "sections": [
         {
@@ -109,7 +127,9 @@
           "heading": "Tutoring",
           "text": "Math and science tutor, 150+ hours."
         },
-        { "text": "[Write more about your service work here.]" }
+        {
+          "text": "[Write more about your service work here.]"
+        }
       ]
     },
     {
@@ -117,8 +137,11 @@
       "label": "Outdoors",
       "building": "visitor",
       "x": 17,
-      "y": 11,
-      "sign": { "x": 22, "y": 13 },
+      "y": 17,
+      "sign": {
+        "x": 22,
+        "y": 19
+      },
       "title": "Visitor Center",
       "sections": [
         {
@@ -131,12 +154,20 @@
       "label": "Hobbies",
       "building": "golf",
       "x": 27,
-      "y": 3,
-      "sign": { "x": 28, "y": 8 },
+      "y": 9,
+      "sign": {
+        "x": 28,
+        "y": 14
+      },
       "title": "Hobbies",
       "sections": [
-        { "heading": "Golf", "text": "[Write about your golf here: home course, handicap, favorite round.]" },
-        { "text": "[Write about other hobbies here.]" }
+        {
+          "heading": "Golf",
+          "text": "[Write about your golf here: home course, handicap, favorite round.]"
+        },
+        {
+          "text": "[Write about other hobbies here.]"
+        }
       ]
     },
     {
@@ -144,12 +175,90 @@
       "label": "Travel",
       "building": "helipad",
       "x": 27,
-      "y": 11,
-      "sign": { "x": 28, "y": 10 },
+      "y": 17,
+      "sign": {
+        "x": 28,
+        "y": 16
+      },
       "title": "Places I've Travelled",
       "sections": [
-        { "text": "[Write about the places you've been here.]" },
-        { "heading": "Favorite trip", "text": "[Write about it here.]" }
+        {
+          "text": "[Write about the places you've been here.]"
+        },
+        {
+          "heading": "Favorite trip",
+          "text": "[Write about it here.]"
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "label": "Future",
+      "building": "hightech",
+      "x": 3,
+      "y": 9,
+      "sign": {
+        "x": 6,
+        "y": 14
+      },
+      "title": "Goals & Future Projects",
+      "sections": [
+        {
+          "heading": "Goals",
+          "items": [
+            "[Write a goal here]",
+            "[Write a goal here]"
+          ]
+        },
+        {
+          "heading": "Projects in the works",
+          "text": "[Write about what you're building or planning here.]"
+        }
+      ]
+    },
+    {
+      "id": "skiing",
+      "label": "Skiing",
+      "building": "chalet",
+      "x": 12,
+      "y": 2,
+      "sign": {
+        "x": 14,
+        "y": 5
+      },
+      "title": "Ski Cabin",
+      "sections": [
+        {
+          "text": "[Write about skiing here: favorite mountains, best run, how long you've been skiing.]"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Research",
+      "building": "lab",
+      "x": 7,
+      "y": 17,
+      "sign": {
+        "x": 6,
+        "y": 19
+      },
+      "title": "Research Lab",
+      "sections": [
+        {
+          "heading": "Research interests",
+          "text": "[Write about your lab research interests here.]"
+        },
+        {
+          "heading": "Current work",
+          "text": "[Write about the lab you're in, your PI, and your project here.]"
+        },
+        {
+          "heading": "Publications & posters",
+          "items": [
+            "[Add a paper, poster, or presentation here]"
+          ]
+        }
       ]
     }
   ]
