@@ -1,0 +1,120 @@
+{
+  "site": {
+    "name": "Matthew To",
+    "tagline": "Chemical Biology + Entrepreneurship @ Brown · future physician"
+  },
+  "landmarks": [
+    {
+      "id": "welcome",
+      "label": "Welcome",
+      "building": "signpost",
+      "x": 15,
+      "y": 18,
+      "title": "Welcome to the valley!",
+      "sections": [
+        {
+          "text": "[Intro line placeholder] Hi, I'm Matthew. Each building here is a part of my life. Click one to look inside, or switch to List view."
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About Me",
+      "building": "house",
+      "x": 9,
+      "y": 13,
+      "sign": { "x": 12, "y": 15 },
+      "title": "About Me",
+      "sections": [
+        {
+          "text": "[Short bio placeholder] I'm Matthew To, from Diamond Bar / Brea, California."
+        }
+      ],
+      "links": [
+        { "label": "Download résumé", "href": "#" },
+        { "label": "Email", "href": "mailto:hello@example.com" },
+        { "label": "LinkedIn", "href": "#" }
+      ]
+    },
+    {
+      "id": "academic",
+      "label": "Academic",
+      "building": "school",
+      "x": 3,
+      "y": 4,
+      "sign": { "x": 6, "y": 8 },
+      "title": "Academic",
+      "sections": [
+        {
+          "heading": "Brown University",
+          "text": "Class of 2030 · Chemical Biology + Entrepreneurship"
+        },
+        {
+          "heading": "iGEM",
+          "text": "Director of Brown's iGEM team."
+        },
+        {
+          "heading": "Research interests",
+          "text": "[Lab research interests placeholder]"
+        },
+        { "text": "[Placeholder for more]" }
+      ]
+    },
+    {
+      "id": "medical",
+      "label": "Medical",
+      "building": "clinic",
+      "x": 9,
+      "y": 5,
+      "sign": { "x": 11, "y": 8 },
+      "title": "Medical",
+      "sections": [
+        {
+          "heading": "Goal",
+          "text": "Becoming an internal medicine physician."
+        },
+        {
+          "heading": "Pomona Valley Hospital",
+          "text": "Volunteer program member."
+        },
+        { "text": "[Placeholder for more]" }
+      ]
+    },
+    {
+      "id": "service",
+      "label": "Service",
+      "building": "townhall",
+      "x": 2,
+      "y": 12,
+      "sign": { "x": 5, "y": 15 },
+      "title": "Service",
+      "sections": [
+        {
+          "heading": "Pomona Valley Hospital Volunteer Program",
+          "items": [
+            "Chairman of Finance",
+            "Founded the hospital's first Breast Cancer Fund"
+          ]
+        },
+        {
+          "heading": "Tutoring",
+          "text": "Math and science tutor, 150+ hours."
+        },
+        { "text": "[Placeholder for more]" }
+      ]
+    },
+    {
+      "id": "hobbies",
+      "label": "Hobbies",
+      "building": "golf",
+      "x": 22,
+      "y": 3,
+      "sign": { "x": 22, "y": 7 },
+      "title": "Hobbies",
+      "sections": [
+        { "heading": "Golf", "text": "[Placeholder: home course, handicap, favorite round]" },
+        { "text": "[Placeholder for more]" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+:root {
+  --ink: #2b1d16;
+  --paper: #fbf6ea;
+  --wood: #b07840;
+  --wood-dark: #7d522a;
+  --wood-light: #d39a5a;
+  --bg: #3d2a1e;
+  --accent: #c4473a;
+  --pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--paper);
+  font-family: var(--body);
+}
+
+#app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pixel { font-family: var(--pixel); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 4px solid var(--ink);
+  background: var(--wood-dark);
+}
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.tagline {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.stage-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px var(--ink), 8px 8px 0 4px rgba(0, 0, 0, 0.35);
+}
+
+#map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.hotspot {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.hotspot:hover,
+.hotspot:focus-visible {
+  outline: max(2px, calc(1px * var(--s))) dashed var(--paper);
+  outline-offset: 2px;
+}
+
+.sign-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: max(10px, calc(7px * var(--s)));
+  line-height: 1;
+  padding: 0.25em 0.45em 0.3em;
+  color: var(--ink);
+  background: var(--wood-light);
+  border: max(1px, calc(1px * var(--s))) solid var(--ink);
+  box-shadow: max(1px, calc(1px * var(--s))) max(1px, calc(1px * var(--s))) 0 var(--ink);
+}
+
+@media (max-width: 600px) {
+  .tagline { display: none; }
+}
