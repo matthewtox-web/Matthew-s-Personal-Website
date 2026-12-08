@@ -3,8 +3,18 @@ import type { Landmark } from './types';
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
-/** Text in [square brackets] is a placeholder still to be written. */
-const prose = (s: string) => esc(s).replace(/\[([^\]]+)\]/g, '<span class="todo">[$1]</span>');
+/**
+ * Inline text: [label](https://…) becomes a link (opens in a new tab);
+ * any other [square brackets] mark a placeholder still to be written.
+ */
+const prose = (s: string) =>
+  esc(s)
+    .replace(
+      /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g,
+      (_m, label: string, href: string) =>
+        `<a href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`,
+    )
+    .replace(/\[([^\]]+)\](?!\()/g, '<span class="todo">[$1]</span>');
 
 /** The body of a landmark's page; shared by the dialog and List view. */
 export function landmarkBody(lm: Landmark): string {

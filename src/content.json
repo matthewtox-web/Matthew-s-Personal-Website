@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Matthew To",
-    "tagline": "Chemical Biology + Entrepreneurship @ Brown · future physician"
+    "tagline": "Chemical Biology and Entrepreneurship @ Brown"
   },
   "landmarks": [
     {
@@ -13,7 +13,7 @@
       "title": "Welcome to the valley!",
       "sections": [
         {
-          "text": "[Write your intro line here.] Hi, I'm Matthew. Each building is a part of my life: click one, or walk your character through its door."
+          "text": "Hello! Welcome to my town. Feel free to tour my life!"
         },
         {
           "heading": "How to explore",
@@ -38,24 +38,20 @@
       "title": "About Me",
       "sections": [
         {
-          "text": "I'm Matthew To, from Diamond Bar / Brea, California."
+          "text": "Greetings! My name is Matthew To, an avid traveller, passionate student, biomedical researcher, and aspiring entrepreneur. I am currently interested in the intersection between medicine, education, and entrepreneurship."
         },
         {
-          "text": "[Write a short bio here: who you are, what drives you, what you're working on now.]"
+          "text": "While I'm originally from the Southern California area, I currently study in Providence, Rhode Island at Brown."
         }
       ],
       "links": [
         {
-          "label": "Download résumé",
-          "href": "#"
-        },
-        {
           "label": "Email",
-          "href": "mailto:hello@example.com"
+          "href": "mailto:matthewtox@gmail.com"
         },
         {
           "label": "LinkedIn",
-          "href": "#"
+          "href": "https://www.linkedin.com/in/matthew-tox/"
         }
       ]
     },
@@ -73,11 +69,16 @@
       "sections": [
         {
           "heading": "Brown University",
-          "text": "Class of 2030 · Chemical Biology + Entrepreneurship"
+          "text": "I currently study Chemical Biology at Brown University."
         },
         {
-          "heading": "iGEM",
-          "text": "Director of Brown's iGEM team. [Write about the team's project here.]"
+          "heading": "Organizations",
+          "items": [
+            "BRYTE (Brown Refugee Youth Tutoring Enrichment): This past semester I was paired with a refugee from South Sudan and serve as his tutor and mentor!",
+            "PALS (Partnership for Adult Learning): This past semester I was paired with an adult with learning disabilities and serve as a partner and tutor for a variety of subjects!",
+            "YEP! (Young Entrepreneurs of Providence): I lead a cohort of high-school entrepreneurs to build their first business!",
+            "BUSH (Brown University Students for Hospice): I serve as a volunteer for local hospice patients in the Providence area, attending to daily needs and grief support."
+          ]
         }
       ]
     },
@@ -94,12 +95,15 @@
       "title": "Medical",
       "sections": [
         {
-          "heading": "Goal",
-          "text": "Becoming an internal medicine physician. [Write about why here.]"
+          "heading": "Why medicine?",
+          "text": "Having served as a medical scribe and shadowed multiple physicians across several specialties, I am interested in pursuing medicine to combine my desire for interpersonal relationships with service, science, and innovation. I hope to become a physician scientist and entrepreneur who can lead advancements on the forefront of healthcare innovation."
         },
         {
-          "heading": "Pomona Valley Hospital",
-          "text": "Volunteer program. [Write about your role and what you've learned.]"
+          "heading": "Medical experience",
+          "items": [
+            "Medical Scribe (150+ hours)",
+            "Shadowed Neurology, Cardiology, and Nephrology"
+          ]
         }
       ]
     },
@@ -116,18 +120,16 @@
       "title": "Service",
       "sections": [
         {
-          "heading": "Pomona Valley Hospital Volunteer Program",
-          "items": [
-            "Chairman of Finance",
-            "Founded the hospital's first Breast Cancer Fund"
-          ]
+          "heading": "Pomona Valley Hospital Medical Center",
+          "text": "Chairman of Finance and Shift Leader; founded the hospital's first Breast Cancer Fund, raising over $1k for hospital operations related to cancer support. Additionally, I led the fundraising of over $10k across two years to support volunteer initiatives including the Sick Baby Fund and Junior Volunteer Scholarship Fund."
         },
         {
-          "heading": "Tutoring",
-          "text": "Math and science tutor, 150+ hours."
+          "heading": "Tutoring through Biorithmetic, CSF, Math Matters 4 All, BRYTE, and PALS",
+          "text": "One of the fields I am most passionate about is education, especially tutoring. Across 6 years, I have committed to over 400 hours of volunteer tutoring for students of all ages and socioeconomic backgrounds. It continues to be a passion of mine throughout my time in college!"
         },
         {
-          "text": "[Write more about your service work here.]"
+          "heading": "Youth on Course Leadership Council and DRIVE Member (Diversity, Respect, Inclusion, Voice, Equity)",
+          "text": "I served as a councilman for the Youth on Course Leadership Council, an international initiative serving 300k youth golfers, working to make golf more accessible. I was also selected as one of 2k DRIVE members to promote DEI initiatives that support communities who have difficulty accessing the game of golf."
         }
       ]
     },
@@ -144,7 +146,8 @@
       "title": "Visitor Center",
       "sections": [
         {
-          "text": "[Write about the parks, trails, and outdoor places you love here.]"
+          "heading": "National Parks",
+          "text": "I have travelled to 30+ National Parks across America, and my favorite is Yellowstone!"
         }
       ]
     },
@@ -162,14 +165,20 @@
       "sections": [
         {
           "heading": "Golf",
-          "text": "[Write about your golf here: home course, handicap, favorite round.]"
+          "text": "I currently shoot in the low 90s and am always working to improve my game!"
         },
         {
           "heading": "Skiing",
-          "text": "[Write about skiing here: favorite mountains, best run, how long you've been skiing.]"
+          "text": "In SoCal, I live 2 hours from Big Bear Mountain, a popular resort where I first learned to ski at the age of 4. I skied my first black diamond at the age of 10 and have continued to ski for recreation since."
         },
         {
-          "text": "[Write about other hobbies here.]"
+          "heading": "Other hobbies",
+          "items": [
+            "Journaling",
+            "Hiking",
+            "Vlogging",
+            "Notion Campus Leader"
+          ]
         }
       ]
     },
@@ -186,11 +195,16 @@
       "title": "Places I've Travelled",
       "sections": [
         {
-          "text": "[Write about the places you've been here.]"
+          "heading": "Where I've been",
+          "items": [
+            "Europe: United Kingdom, Spain, France, Italy, Denmark, Iceland",
+            "Asia: Vietnam, Japan, Taiwan",
+            "20+ states in America"
+          ]
         },
         {
-          "heading": "Favorite trip",
-          "text": "[Write about it here.]"
+          "heading": "Favorites",
+          "text": "My favorite places have been Copenhagen for the atmosphere, Osaka for the food, and Yellowstone for the views of nature!"
         }
       ]
     },
@@ -204,18 +218,11 @@
         "x": 6,
         "y": 6
       },
-      "title": "Goals & Future Projects",
+      "title": "Future Projects",
       "sections": [
         {
-          "heading": "Goals",
-          "items": [
-            "[Write a goal here]",
-            "[Write a goal here]"
-          ]
-        },
-        {
-          "heading": "Projects in the works",
-          "text": "[Write about what you're building or planning here.]"
+          "heading": "In the works",
+          "text": "Currently learning machine learning to apply computational methods to my biomedical research."
         }
       ]
     },
@@ -233,16 +240,26 @@
       "sections": [
         {
           "heading": "Research interests",
-          "text": "[Write about your lab research interests here.]"
+          "text": "My current research interests include discovering and utilizing chemical mechanisms to address anti-inflammatory responses. Additionally, I am developing skills in computational biology and machine learning to improve health outcomes in patients with cardiovascular disease."
         },
         {
           "heading": "Current work",
-          "text": "[Write about the lab you're in, your PI, and your project here.]"
+          "text": "I am currently transitioning to working in the LS Wang lab studying Chemical Material Science."
         },
         {
-          "heading": "Publications & posters",
+          "heading": "Past positions",
           "items": [
-            "[Add a paper, poster, or presentation here]"
+            "Research Assistant for Dr. Alan Epstein at the University of Southern California Keck School of Medicine, studying the effects of anti-inflammatory molecules on microglial response.",
+            "Research Intern for North America Research Institute, studying the effects of Phase II/III drugs on End Stage Renal Disease.",
+            "Currently publishing a paper under Dr. James Giordano (Georgetown) on the neurological effects of social media addiction."
+          ]
+        },
+        {
+          "heading": "iGEM",
+          "items": [
+            "[2024 team wiki](https://2024.igem.wiki/dbhs-ca/index.html): Co-director, Silver Medal",
+            "[2025 team wiki](https://2025.igem.wiki/dbhs-ca/index.html): Research Lead, Gold Medal",
+            "[2026 team wiki](https://2026.igem.wiki/dbhs-ca/index.html): Mentor"
           ]
         }
       ]

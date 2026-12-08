@@ -24,7 +24,7 @@ npm run build      # static output in dist/ (Vercel auto-detects Vite)
 - On phones the valley is zoomed in and the camera follows the avatar; drag to look around.
 - "List view" (top right) shows everything as a plain page. `/#academic` links straight
   to a building's page.
-- Text in `[square brackets]` is highlighted as a placeholder still to be written.
+- In text, `[label](https://…)` makes a link; any other `[square brackets]` are highlighted as a placeholder still to be written.
 
 ## Edit content
 
